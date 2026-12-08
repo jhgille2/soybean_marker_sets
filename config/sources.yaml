@@ -1,0 +1,63 @@
+# Raw sources fetched by scripts/fetch_sources.py into data/raw/<id>/ (each with FETCH_LOG.tsv).
+# kinds:
+#   lis_collection   download every file of a LegumeInfo / SoyBase Data Store collection directory
+#   github_raw       download listed files from a GitHub repository at a pinned commit (stored gzipped;
+#                    FETCH_LOG bytes / sha256 refer to the file as downloaded, before gzip)
+# Not fetched (too large to commit, ~128 MB): the SoySNP50K genotypes of the USDA collection,
+# used only by scripts/ld_decay.py; see `ld_genotypes` below and docs/LD.md.
+
+lis_base: https://data.legumeinfo.org/Glycine/max
+
+sources:
+
+  - id: lis_markers
+    kind: lis_collection
+    description: SoySNP50K and SoySNP6K marker positions (GFF3) on five Williams 82 assemblies
+    licence: public (SoyBase / LegumeInfo Data Store, "Open")
+    collections:
+      - markers/Wm82.gnm1.mrk.SoySNP50K
+      - markers/Wm82.gnm2.mrk.SoySNP50K
+      - markers/Wm82.gnm4.mrk.SoySNP50K
+      - markers/Wm82.gnm5.mrk.SoySNP50K
+      - markers/Wm82.gnm6.mrk.SoySNP50K
+      - markers/Wm82.gnm1.mrk.SoySNP6K
+      - markers/Wm82.gnm2.mrk.SoySNP6K
+      - markers/Wm82.gnm4.mrk.SoySNP6K
+      - markers/Wm82.gnm5.mrk.SoySNP6K
+      - markers/Wm82.gnm6.mrk.SoySNP6K
+
+  - id: soybasedata
+    kind: github_raw
+    description: lookup tables from jhgille2/SoybaseData (50K metadata and flanking sequences from
+      Song et al. 2013 PLoS ONE 8:e54985, 50K/6K positional tables, dbSNP names, the BARCSoySNP6K Illumina
+      manifest fields and its AB <-> forward table)
+    repo: jhgille2/SoybaseData
+    commit: 66b809a0b0d2bc4a31fad69ff4dac9c830defe10
+    files:
+      - SNPChip50KMetadata.csv
+      - SNPChip50KData.csv
+      - dbSNPConversion.csv
+      - LinkageMap6k.csv
+      - LinkageMap50k.csv
+      - snp_ab_conversion_6k.csv
+      - snp_ab_conversion_6k_clean.csv
+      - snp_6k_pos_information.csv
+      - NAM_imputed_linkage_map.csv
+      - ChipSNPsPredictedLinkagePositions.csv
+
+  - id: reference
+    kind: copy
+    description: chromosome lengths per assembly and Song et al. (2016) heterochromatin boundaries,
+      copied from jhgille2/soybean_linkage_map_directory data/reference/ (commit 323dea2)
+    files:
+      - chromosomes.tsv
+      - heterochromatin_song2016.tsv
+
+ld_genotypes:
+  description: SoySNP50K genotypes of 20,087 USDA Soybean Germplasm Collection accessions on Wm82.a4
+    (Song et al. 2015 G3 5:1999-2006), SoyBase "SNP50K Wm82.a4 HapMap" (128 MB, BGZF HapMap)
+  page: https://soybase.org/tools/snp50k
+  file: glyma.Wm82.gnm4.div.Song_Hyten_2015.hmp.txt
+  bytes: 128217197
+  note: HapMap positions are 1 bp greater than the current SoyBase gnm4 GFF3 (fixed upstream
+    2025-02-05); scripts/ld_decay.py uses the GFF3 positions in data/positions/.

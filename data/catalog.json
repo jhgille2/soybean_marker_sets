@@ -1,0 +1,421 @@
+{
+ "title": "Soybean marker sets",
+ "marker_sets": {
+  "SoySNP50K": {
+   "designed": 60800,
+   "on_array": 52041
+  },
+  "BARCSoySNP6K": {
+   "snps": 6000
+  }
+ },
+ "assemblies": [
+  "Wm82.gnm1",
+  "Wm82.gnm2",
+  "Wm82.gnm4",
+  "Wm82.gnm5",
+  "Wm82.gnm6"
+ ],
+ "tables": [
+  {
+   "name": "soysnp50k",
+   "path": "data/markers/soysnp50k.tsv.gz",
+   "rows": 60800,
+   "primary_key": "ss_id",
+   "description": "Every SNP designed for the SoySNP50K iSelect BeadChip (60,800; 52,041 with a working bead type, on_array = yes), with names, alleles, the 60-bp flanking sequence, design scores, gene context and the minor allele frequencies reported by Song et al. (2013). Start here for SNP metadata.",
+   "columns": [
+    "ss_id",
+    "snp_name",
+    "allele_name",
+    "short_name",
+    "rs_id",
+    "on_array",
+    "in_6k",
+    "name_6k",
+    "chrom_gnm1",
+    "pos_gnm1",
+    "wm82_allele",
+    "alt_allele",
+    "snp_class",
+    "flank_seq",
+    "priority_group",
+    "snp_score",
+    "index_score",
+    "polymorphic",
+    "gene_region_gnm1",
+    "gene_id_gnm2",
+    "gene_region_gnm2",
+    "maf_landrace",
+    "maf_elite",
+    "maf_gmax",
+    "maf_gsoja",
+    "maf_landrace_elite_gsoja"
+   ]
+  },
+  {
+   "name": "soysnp6k",
+   "path": "data/markers/soysnp6k.tsv",
+   "rows": 6000,
+   "primary_key": "name_6k",
+   "description": "The 6,000 BARCSoySNP6K SNPs (all a subset of SoySNP50K) with their 6K and 50K names, Illumina id, positions on five assemblies and genetic positions.",
+   "columns": [
+    "name_6k",
+    "ss_id",
+    "snp_name_50k",
+    "short_name",
+    "rs_id",
+    "ilmn_id_6k",
+    "chrom_gnm1",
+    "pos_gnm1",
+    "chrom_gnm2",
+    "pos_gnm2",
+    "chrom_gnm4",
+    "pos_gnm4",
+    "chrom_gnm5",
+    "pos_gnm5",
+    "chrom_gnm6",
+    "pos_gnm6",
+    "genetic_cM_wyandot",
+    "predicted_cM_lpmerge"
+   ]
+  },
+  {
+   "name": "marker_positions",
+   "path": "data/positions/marker_positions.tsv.gz",
+   "rows": 60800,
+   "primary_key": "ss_id",
+   "description": "Position, strand and reference base of every SoySNP50K / SoySNP6K SNP on Wm82 gnm1, gnm2, gnm4, gnm5 and gnm6. Doubles as a coordinate converter between assembly versions. Strand on gnm2-gnm6 is inferred from marker order against gnm1 (it agrees with the gnm4 and gnm6 GFF3 strand for > 99.9%).",
+   "columns": [
+    "ss_id",
+    "snp_name",
+    "marker_sets",
+    "chrom_gnm1",
+    "pos_gnm1",
+    "strand_gnm1",
+    "ref_gnm1",
+    "chrom_gnm2",
+    "pos_gnm2",
+    "strand_gnm2",
+    "ref_gnm2",
+    "chrom_gnm4",
+    "pos_gnm4",
+    "strand_gnm4",
+    "ref_gnm4",
+    "chrom_gnm5",
+    "pos_gnm5",
+    "strand_gnm5",
+    "ref_gnm5",
+    "chrom_gnm6",
+    "pos_gnm6",
+    "strand_gnm6",
+    "ref_gnm6",
+    "check_gnm4",
+    "check_gnm5",
+    "check_gnm6"
+   ]
+  },
+  {
+   "name": "placement_summary",
+   "path": "data/positions/placement_summary.tsv",
+   "rows": 15,
+   "primary_key": "",
+   "description": "How many SNPs of each set are placed on each assembly, on a chromosome, on the - strand, or moved to another chromosome than in gnm1.",
+   "columns": [
+    "marker_set",
+    "assembly",
+    "n_markers",
+    "n_placed",
+    "n_on_chromosome",
+    "n_minus_strand",
+    "n_other_chromosome_than_gnm1"
+   ]
+  },
+  {
+   "name": "snp6k_to_snp50k",
+   "path": "data/joins/snp6k_to_snp50k.tsv",
+   "rows": 6000,
+   "primary_key": "name_6k",
+   "description": "6K <-> 50K crosswalk: every name form of the 6,000 shared SNPs side by side.",
+   "columns": [
+    "name_6k",
+    "ilmn_id_6k",
+    "ss_id",
+    "rs_id",
+    "snp_name_50k",
+    "short_name",
+    "name_gnm2",
+    "short_name_gnm2",
+    "wm82_allele",
+    "alt_allele",
+    "same_alleles"
+   ]
+  },
+  {
+   "name": "marker_aliases",
+   "path": "data/joins/marker_aliases.tsv.gz",
+   "rows": 554318,
+   "primary_key": "",
+   "description": "Long table of every identifier seen for a SNP -> ss_id. Join any genotype file whose marker column uses one of these forms (ss ids, BARC names, short names on gnm1/gnm2/gnm4/gnm6, 6K names, IlmnIDs, rs ids). Drop rows with ambiguous = yes before joining on short names.",
+   "columns": [
+    "alias",
+    "alias_type",
+    "ss_id",
+    "ambiguous"
+   ]
+  },
+  {
+   "name": "allele_codes",
+   "path": "data/conversions/allele_codes.tsv.gz",
+   "rows": 60800,
+   "primary_key": "ss_id",
+   "description": "Illumina A/B allele codes of every SNP and the nucleotide each code means in TOP orientation and on the + strand of each assembly. For the 6,000 6K SNPs A/B come from the BARCSoySNP6K manifest; for the rest they are derived from the flanking sequence with Illumina's TOP/BOT rules (the derivation reproduces the 6K manifest for 6,000 / 6,000 SNPs).",
+   "columns": [
+    "ss_id",
+    "snp_name",
+    "in_6k",
+    "wm82_allele",
+    "alt_allele",
+    "snp_class",
+    "fwd_strand_topbot",
+    "top_a",
+    "top_b",
+    "a_allele_gnm1fwd",
+    "b_allele_gnm1fwd",
+    "ab_source",
+    "ab_matches_derived",
+    "a_allele_gnm2",
+    "b_allele_gnm2",
+    "a_allele_gnm4",
+    "b_allele_gnm4",
+    "a_allele_gnm5",
+    "b_allele_gnm5",
+    "a_allele_gnm6",
+    "b_allele_gnm6",
+    "ref_is_a_gnm4"
+   ]
+  },
+  {
+   "name": "genotype_lookup",
+   "path": "data/conversions/genotype_lookup.tsv.gz",
+   "rows": 182400,
+   "primary_key": "",
+   "description": "One row per SNP and A/B genotype (AA, AB, BB): the nucleotide genotype it corresponds to in TOP orientation, gnm1fwd orientation and on the + strand of gnm2, gnm4, gnm5 and gnm6. Join on (ss_id, ab_genotype) to recode an AB-format GenomeStudio export.",
+   "columns": [
+    "ss_id",
+    "ab_genotype",
+    "top_genotype",
+    "gnm1fwd_genotype",
+    "gnm2_genotype",
+    "gnm4_genotype",
+    "gnm5_genotype",
+    "gnm6_genotype"
+   ]
+  },
+  {
+   "name": "soysnp6k_manifest",
+   "path": "data/manifests/soysnp6k_manifest.tsv",
+   "rows": 6000,
+   "primary_key": "IlmnID",
+   "description": "BARCSoySNP6K Illumina manifest fields that are available (IlmnID, Name, IlmnStrand, SNP, the F/R code of the IlmnID) plus positions and sequences in manifest style. Probe sequences and bead addresses are not included (the original .csv/.bpm manifest is not in a public source).",
+   "columns": [
+    "IlmnID",
+    "Name",
+    "IlmnStrand",
+    "SNP",
+    "SourceStrand_FR",
+    "Chr",
+    "MapInfo",
+    "SourceSeq",
+    "TopGenomicSeq",
+    "ss_id",
+    "A_allele_gnm1fwd",
+    "B_allele_gnm1fwd"
+   ]
+  },
+  {
+   "name": "soysnp50k_manifest_fields",
+   "path": "data/manifests/soysnp50k_manifest_fields.tsv.gz",
+   "rows": 60800,
+   "primary_key": "ss_id",
+   "description": "Manifest-style fields for every SoySNP50K SNP rebuilt from the published design table: position, source sequence, TOP/BOT designation, [A/B] on TOP, TopGenomicSeq and the A/B alleles in gnm1fwd orientation. IlmnID, IlmnStrand (probe strand) and probe sequences are not derivable and are not included; drop the official SoySNP50K manifest into data/raw/ if one becomes available.",
+   "columns": [
+    "Name",
+    "Name_BARC",
+    "ss_id",
+    "on_array",
+    "Chr",
+    "MapInfo",
+    "SourceSeq",
+    "SourceStrand_TopBot",
+    "SNP_TOP",
+    "TopGenomicSeq",
+    "A_allele_gnm1fwd",
+    "B_allele_gnm1fwd",
+    "ab_source"
+   ]
+  },
+  {
+   "name": "accession_groups",
+   "path": "data/ld/accession_groups.tsv.gz",
+   "rows": 20087,
+   "primary_key": "accession",
+   "description": "Species group of each of the 20,087 accessions in the SoyBase SoySNP50K data set, from k-nearest neighbours in genotype PC space (labels: GRKN panel species and GRIN taxonomy; leave-one-out), used to draw the G. max and G. soja samples for LD.",
+   "columns": [
+    "accession",
+    "pc1",
+    "pc2",
+    "soja_neighbour_frac",
+    "group",
+    "in_grkn_panel",
+    "label_used"
+   ]
+  },
+  {
+   "name": "ld_decay_summary",
+   "path": "data/ld/ld_decay_summary.tsv",
+   "rows": 6,
+   "primary_key": "set",
+   "description": "Genome-wide LD decay per sample set: mean r2 in distance classes, half-decay distance and distances at which mean r2 falls to 0.5 / 0.3 / 0.2 / 0.1.",
+   "columns": [
+    "set",
+    "species",
+    "description",
+    "n_accessions",
+    "n_snps",
+    "n_pairs",
+    "r2_unlinked",
+    "r2_first_bin",
+    "mean_r2_0_10kb",
+    "mean_r2_10_25kb",
+    "mean_r2_50_100kb",
+    "mean_r2_250_500kb",
+    "half_decay_bp",
+    "d_r2_0.5_bp",
+    "d_r2_0.3_bp",
+    "d_r2_0.2_bp",
+    "d_r2_0.1_bp",
+    "rho_hill_weir_per_bp",
+    "markers_needed_half_decay",
+    "markers_needed_r2_0.2"
+   ]
+  },
+  {
+   "name": "ld_decay_by_region",
+   "path": "data/ld/ld_decay_by_region.tsv",
+   "rows": 12,
+   "primary_key": "",
+   "description": "As ld_decay_summary, split into euchromatic arms and pericentromeric regions (Song et al. 2016 boundaries on gnm2, applied to the left SNP of each pair).",
+   "columns": [
+    "set",
+    "region",
+    "n_pairs",
+    "r2_unlinked",
+    "r2_first_bin",
+    "mean_r2_0_10kb",
+    "mean_r2_10_25kb",
+    "mean_r2_50_100kb",
+    "mean_r2_250_500kb",
+    "half_decay_bp",
+    "d_r2_0.5_bp",
+    "d_r2_0.3_bp",
+    "d_r2_0.2_bp",
+    "d_r2_0.1_bp"
+   ]
+  },
+  {
+   "name": "ld_decay_bins",
+   "path": "data/ld/ld_decay_bins.tsv",
+   "rows": 576,
+   "primary_key": "",
+   "description": "Mean, median and 90th percentile r2 of SNP pairs in distance bins, per sample set and region (all / euchromatic / pericentromeric). The points of figures/ld_decay_max_vs_soja.png.",
+   "columns": [
+    "set",
+    "region",
+    "bin_start_bp",
+    "bin_end_bp",
+    "n_pairs",
+    "mean_r2",
+    "median_r2",
+    "q90_r2"
+   ]
+  },
+  {
+   "name": "ld_decay_curves",
+   "path": "data/ld/ld_decay_curves.tsv.gz",
+   "rows": 499,
+   "primary_key": "",
+   "description": "Smoothed (monotone, log-distance interpolated) mean-r2 curves evaluated on a distance grid; one column per set and set|region.",
+   "columns": [
+    "distance_bp",
+    "collection_max",
+    "collection_max|euchromatic",
+    "collection_max|pericentromeric",
+    "grkn_panel_max",
+    "grkn_panel_max|euchromatic",
+    "grkn_panel_max|pericentromeric",
+    "collection_soja",
+    "collection_soja|euchromatic",
+    "collection_soja|pericentromeric",
+    "grkn_panel_soja",
+    "grkn_panel_soja|euchromatic",
+    "grkn_panel_soja|pericentromeric",
+    "collection_max_n_matched",
+    "collection_max_n_matched|euchromatic",
+    "collection_max_n_matched|pericentromeric",
+    "collection_soja_n_matched",
+    "collection_soja_n_matched|euchromatic",
+    "collection_soja_n_matched|pericentromeric"
+   ]
+  },
+  {
+   "name": "ld_decay_by_chromosome",
+   "path": "data/ld/ld_decay_by_chromosome.tsv",
+   "rows": 120,
+   "primary_key": "",
+   "description": "Short- and medium-range mean r2 per chromosome and sample set.",
+   "columns": [
+    "set",
+    "chromosome",
+    "n_pairs",
+    "mean_r2_0_25kb",
+    "mean_r2_50_100kb",
+    "first_bin_below_0.2_bp"
+   ]
+  },
+  {
+   "name": "marker_spacing",
+   "path": "data/ld/marker_spacing.tsv",
+   "rows": 42,
+   "primary_key": "",
+   "description": "Spacing of SoySNP50K (on-array) and SoySNP6K SNPs on Wm82.a4, per chromosome and genome-wide.",
+   "columns": [
+    "array",
+    "chromosome",
+    "length_bp_gnm4",
+    "n_markers",
+    "markers_per_Mb",
+    "median_gap_bp",
+    "mean_gap_bp",
+    "q90_gap_bp",
+    "max_gap_bp"
+   ]
+  },
+  {
+   "name": "array_tagging",
+   "path": "data/ld/array_tagging.tsv",
+   "rows": 24,
+   "primary_key": "",
+   "description": "How well each array covers the genome given the LD decay of each sample set: for a 1-kb grid of Wm82.a4 positions, the distance to the nearest array SNP and the mean r2 expected at that distance (region-specific curves).",
+   "columns": [
+    "array",
+    "set",
+    "region",
+    "frac_genome",
+    "median_dist_to_nearest_marker_bp",
+    "mean_expected_r2_nearest_marker",
+    "frac_expected_r2_ge_0.2",
+    "frac_within_half_decay"
+   ]
+  }
+ ]
+}
