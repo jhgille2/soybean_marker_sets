@@ -271,7 +271,7 @@ tables:
     min_rows: 20000
     description: >
       Species group of each of the 20,087 accessions in the SoyBase SoySNP50K data set, from k-nearest
-      neighbours in genotype PC space (labels: GRKN panel species and GRIN taxonomy; leave-one-out), used
+      neighbours in genotype PC space (labels: GRIN taxonomy of 2,298 accessions; leave-one-out), used
       to draw the G. max and G. soja samples for LD.
     columns:
       accession: "Accession id as in the SoyBase HapMap."
@@ -279,16 +279,15 @@ tables:
       pc2: "Genotype PC2."
       soja_neighbour_frac: "Distance-weighted fraction of the 15 nearest labelled accessions that are G. soja."
       group: "G. soja (>= 0.8), G. max (<= 0.2) or intermediate."
-      in_grkn_panel: "yes = line of the GRKN GWAS panel (config/grkn_panel.tsv)."
       label_used: "Label this accession contributed to the classifier (max / soja / empty)."
 
   ld_decay_summary:
     path: data/ld/ld_decay_summary.tsv
     primary_key: set
-    min_rows: 6
+    min_rows: 4
     description: "Genome-wide LD decay per sample set: mean r2 in distance classes, half-decay distance and distances at which mean r2 falls to 0.5 / 0.3 / 0.2 / 0.1."
     columns:
-      set: "collection_max / collection_soja (1,000 random accessions each), grkn_panel_max / grkn_panel_soja, collection_*_n_matched (73 random accessions, the size of the panel's soja set)."
+      set: "collection_max / collection_soja (1,000 random accessions of each species), collection_max_n100 / collection_soja_n100 (100 random accessions, a typical GWAS panel size)."
       species: "G. max or G. soja."
       description: "Sample set."
       n_accessions: "Accessions in the set."
@@ -311,7 +310,7 @@ tables:
 
   ld_decay_by_region:
     path: data/ld/ld_decay_by_region.tsv
-    min_rows: 12
+    min_rows: 8
     description: "As ld_decay_summary, split into euchromatic arms and pericentromeric regions (Song et al. 2016 boundaries on gnm2, applied to the left SNP of each pair)."
     columns:
       set: "Sample set (see ld_decay_summary)."
@@ -352,25 +351,19 @@ tables:
       collection_max: "Smoothed mean r2."
       collection_max|euchromatic: "Smoothed mean r2."
       collection_max|pericentromeric: "Smoothed mean r2."
-      grkn_panel_max: "Smoothed mean r2."
-      grkn_panel_max|euchromatic: "Smoothed mean r2."
-      grkn_panel_max|pericentromeric: "Smoothed mean r2."
+      collection_max_n100: "Smoothed mean r2."
+      collection_max_n100|euchromatic: "Smoothed mean r2."
+      collection_max_n100|pericentromeric: "Smoothed mean r2."
       collection_soja: "Smoothed mean r2."
       collection_soja|euchromatic: "Smoothed mean r2."
       collection_soja|pericentromeric: "Smoothed mean r2."
-      grkn_panel_soja: "Smoothed mean r2."
-      grkn_panel_soja|euchromatic: "Smoothed mean r2."
-      grkn_panel_soja|pericentromeric: "Smoothed mean r2."
-      collection_max_n_matched: "Smoothed mean r2."
-      collection_max_n_matched|euchromatic: "Smoothed mean r2."
-      collection_max_n_matched|pericentromeric: "Smoothed mean r2."
-      collection_soja_n_matched: "Smoothed mean r2."
-      collection_soja_n_matched|euchromatic: "Smoothed mean r2."
-      collection_soja_n_matched|pericentromeric: "Smoothed mean r2."
+      collection_soja_n100: "Smoothed mean r2."
+      collection_soja_n100|euchromatic: "Smoothed mean r2."
+      collection_soja_n100|pericentromeric: "Smoothed mean r2."
 
   ld_decay_by_chromosome:
     path: data/ld/ld_decay_by_chromosome.tsv
-    min_rows: 100
+    min_rows: 80
     description: "Short- and medium-range mean r2 per chromosome and sample set."
     columns:
       set: "Sample set."

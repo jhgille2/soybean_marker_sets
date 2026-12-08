@@ -1,7 +1,5 @@
 set	species	description	n_accessions	n_snps	n_pairs	r2_unlinked	r2_first_bin	mean_r2_0_10kb	mean_r2_10_25kb	mean_r2_50_100kb	mean_r2_250_500kb	half_decay_bp	d_r2_0.5_bp	d_r2_0.3_bp	d_r2_0.2_bp	d_r2_0.1_bp	rho_hill_weir_per_bp	markers_needed_half_decay	markers_needed_r2_0.2
-collection_max	G. max	USDA collection (SoySNP50K, Song et al. 2015)	1000	33945	5428129	0.01321	0.7497	0.6329	0.5114	0.3635	0.1735	6.209e+04	1.882e+04	1.301e+05	2.901e+05	8.357e+05	1.583e-05	7742	1658
-grkn_panel_max	G. max	GRKN GWAS panel (same genotypes)	149	32799	5131887	0.02678	0.7931	0.6969	0.597	0.4702	0.2775	1.292e+05	5.435e+04	3.037e+05	7.006e+05	2.133e+06	8.819e-06	3721	687
-collection_soja	G. soja	USDA collection (SoySNP50K, Song et al. 2015)	1000	31955	4712140	0.01292	0.4849	0.3091	0.1411	0.05869	0.02675	6571		4237	9686	3.058e+04	0.0003413	7.315e+04	4.963e+04
-grkn_panel_soja	G. soja	GRKN GWAS panel (same genotypes)	73	33945	5307694	0.01974	0.4816	0.3107	0.1493	0.06832	0.03559	6642		4548	1.006e+04	3.364e+04	0.0002843	7.237e+04	4.778e+04
-collection_max_n_matched	G. max	USDA collection, 73 random G. max (n matched to panel soja)	73	33599	5342685	0.02663	0.7458	0.639	0.5194	0.3751	0.188	6.616e+04	2.108e+04	1.45e+05	3.26e+05	1.088e+06	1.642e-05	7266	1475
-collection_soja_n_matched	G. soja	USDA collection, 73 random G. soja (n matched to panel soja)	73	32406	4815225	0.02722	0.4802	0.3194	0.159	0.07632	0.04292	6898		4679	1.103e+04	3.947e+04	0.0002896	6.969e+04	4.358e+04
+collection_max	G. max	USDA collection, 1000 random G. max	1000	33807	5384712	0.01255	0.7517	0.6313	0.5092	0.3593	0.1688	5.912e+04	1.835e+04	1.248e+05	2.794e+05	8.046e+05	1.704e-05	8131	1721
+collection_max_n100	G. max	USDA collection, 100 random G. max	100	33675	5338499	0.02095	0.7553	0.6345	0.5094	0.359	0.1712	5.497e+04	1.824e+04	1.237e+05	2.818e+05	8.455e+05	1.775e-05	8744	1706
+collection_soja	G. soja	USDA collection, 1000 random G. soja	1000	30973	4453721	0.01333	0.4844	0.311	0.1396	0.05591	0.02496	6628		4325	9601	2.967e+04	0.0003328	7.253e+04	5.007e+04
+collection_soja_n100	G. soja	USDA collection, 100 random G. soja	100	31035	4458464	0.02471	0.4942	0.3169	0.1485	0.06605	0.03624	6493		4700	1.033e+04	3.276e+04	0.0003425	7.404e+04	4.655e+04

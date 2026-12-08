@@ -259,21 +259,20 @@
    "path": "data/ld/accession_groups.tsv.gz",
    "rows": 20087,
    "primary_key": "accession",
-   "description": "Species group of each of the 20,087 accessions in the SoyBase SoySNP50K data set, from k-nearest neighbours in genotype PC space (labels: GRKN panel species and GRIN taxonomy; leave-one-out), used to draw the G. max and G. soja samples for LD.",
+   "description": "Species group of each of the 20,087 accessions in the SoyBase SoySNP50K data set, from k-nearest neighbours in genotype PC space (labels: GRIN taxonomy of 2,298 accessions; leave-one-out), used to draw the G. max and G. soja samples for LD.",
    "columns": [
     "accession",
     "pc1",
     "pc2",
     "soja_neighbour_frac",
     "group",
-    "in_grkn_panel",
     "label_used"
    ]
   },
   {
    "name": "ld_decay_summary",
    "path": "data/ld/ld_decay_summary.tsv",
-   "rows": 6,
+   "rows": 4,
    "primary_key": "set",
    "description": "Genome-wide LD decay per sample set: mean r2 in distance classes, half-decay distance and distances at which mean r2 falls to 0.5 / 0.3 / 0.2 / 0.1.",
    "columns": [
@@ -302,7 +301,7 @@
   {
    "name": "ld_decay_by_region",
    "path": "data/ld/ld_decay_by_region.tsv",
-   "rows": 12,
+   "rows": 8,
    "primary_key": "",
    "description": "As ld_decay_summary, split into euchromatic arms and pericentromeric regions (Song et al. 2016 boundaries on gnm2, applied to the left SNP of each pair).",
    "columns": [
@@ -325,7 +324,7 @@
   {
    "name": "ld_decay_bins",
    "path": "data/ld/ld_decay_bins.tsv",
-   "rows": 576,
+   "rows": 384,
    "primary_key": "",
    "description": "Mean, median and 90th percentile r2 of SNP pairs in distance bins, per sample set and region (all / euchromatic / pericentromeric). The points of figures/ld_decay_max_vs_soja.png.",
    "columns": [
@@ -350,27 +349,21 @@
     "collection_max",
     "collection_max|euchromatic",
     "collection_max|pericentromeric",
-    "grkn_panel_max",
-    "grkn_panel_max|euchromatic",
-    "grkn_panel_max|pericentromeric",
+    "collection_max_n100",
+    "collection_max_n100|euchromatic",
+    "collection_max_n100|pericentromeric",
     "collection_soja",
     "collection_soja|euchromatic",
     "collection_soja|pericentromeric",
-    "grkn_panel_soja",
-    "grkn_panel_soja|euchromatic",
-    "grkn_panel_soja|pericentromeric",
-    "collection_max_n_matched",
-    "collection_max_n_matched|euchromatic",
-    "collection_max_n_matched|pericentromeric",
-    "collection_soja_n_matched",
-    "collection_soja_n_matched|euchromatic",
-    "collection_soja_n_matched|pericentromeric"
+    "collection_soja_n100",
+    "collection_soja_n100|euchromatic",
+    "collection_soja_n100|pericentromeric"
    ]
   },
   {
    "name": "ld_decay_by_chromosome",
    "path": "data/ld/ld_decay_by_chromosome.tsv",
-   "rows": 120,
+   "rows": 80,
    "primary_key": "",
    "description": "Short- and medium-range mean r2 per chromosome and sample set.",
    "columns": [
