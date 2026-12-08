@@ -25,10 +25,9 @@ the [linkage map directory](https://github.com/jhgille2/soybean_linkage_map_dire
 - Illumina A/B codes derived from the flanking sequences reproduce the 6K manifest for 6,000 / 6,000
   SNPs, so the A/B tables cover all 50K SNPs.
 - SoySNP50K mean spacing on Wm82.a4 is 19 kb (median 7.8 kb). LD half-decay on the 50K is about
-  **62 kb in _G. max_ but 6.6 kb in _G. soja_** (USDA collection, 1,000 accessions each; the 73 soja
-  lines of the GRKN panel give the same 6.6 kb). The 50K leaves about 30% of the _G. soja_ genome
-  (about 40% of its euchromatic arms) farther than the half-decay distance from any SNP; for
-  _G. max_ it is about 1%.
+  **59 kb in _G. max_ but 6.6 kb in _G. soja_** (USDA collection, 1,000 accessions each; 100-accession
+  samples give the same). The 50K leaves about 30% of the _G. soja_ genome (40% of its euchromatic
+  arms) farther than the half-decay distance from any SNP; for _G. max_ it is about 1%.
 
 ## What is in it
 

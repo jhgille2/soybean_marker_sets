@@ -47,9 +47,9 @@ def fig_decay():
     sp = pd.read_csv(LD / "marker_spacing.tsv", sep="\t")
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.8), sharey=True)
     for ax, (pref, title) in zip(axes, (("collection", "USDA collection, SoySNP50K (1,000 accessions each)"),
-                                        ("grkn_panel", "GRKN GWAS panel (149 max, 73 soja)"))):
+                                        ("n100", "USDA collection, 100 accessions each"))):
         for sp_, col, lab in (("max", MAX, "G. max"), ("soja", SOJA, "G. soja")):
-            name = f"{pref}_{sp_}"
+            name = f"{pref}_{sp_}" if pref == "collection" else f"collection_{sp_}_{pref}"
             x, y = bins(name)
             ax.plot(x, y, "o", ms=4.5, color=col, mec="white", mew=1, zorder=3)
             ax.plot(cv.distance_bp, cv[name], color=col, lw=2, zorder=2)
@@ -128,8 +128,8 @@ def fig_pca():
         q = g[g.group == grp]
         ax.scatter(q.pc1, q.pc2, s=4 if grp != "intermediate" else 10, color=col, alpha=0.6 if grp == "G. max" else 0.9,
                    lw=0, label=f"{grp} ({len(q):,})", zorder=z)
-    p = g[g.in_grkn_panel == "yes"]
-    ax.scatter(p.pc1, p.pc2, s=16, facecolor="none", edgecolor=INK, lw=0.7, label=f"GRKN panel lines ({len(p)})", zorder=4)
+    lab = g[g.label_used.fillna("") != ""]
+    ax.scatter(lab.pc1, lab.pc2, s=10, facecolor="none", edgecolor=INK, lw=0.5, label=f"GRIN taxonomy labels ({len(lab):,})", zorder=4)
     ax.set_xlabel("PC1"); ax.set_ylabel("PC2")
     ax.legend(loc="best", fontsize=8.5, markerscale=2)
     ax.set_title("SoySNP50K, 20,087 USDA accessions: species groups used for LD", fontsize=10, loc="left")

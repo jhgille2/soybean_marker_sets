@@ -8,11 +8,10 @@ al. 2015; SoyBase "SNP50K Wm82.a4 HapMap", about 128 MB, not committed because o
 docs/LD.md). The script
 
   1. reads the HapMap (cached as a .npz next to it),
-  2. assigns each accession to G. max or G. soja from the first principal component of the
-     genotypes, anchored by the 303 lines of the GRKN panel with known species
-     (config/grkn_panel.tsv); intermediate accessions are left out,
+  2. assigns each accession to G. max or G. soja by nearest neighbours in genotype PC space,
+     labelled by GRIN taxonomy (config/reference_taxa.tsv); intermediate accessions are left out,
   3. computes r2 between every pair of SNPs up to `--max-dist` apart within each group
-     (homozygous calls only, pairwise-complete), for the whole collection and for the GRKN panel,
+     (homozygous calls only, pairwise-complete) in random samples of each species,
   4. fits the Hill & Weir (1988) expectation to the r2-vs-distance cloud, and
   5. relates the decay to the spacing of the SoySNP50K and SoySNP6K markers (data/positions).
 
@@ -78,13 +77,13 @@ def norm_pi(s: str) -> str:
 
 # ----------------------------------------------------------------------------- species groups
 
-def classify(G: np.ndarray, samples: list[str], panel: pd.DataFrame, taxa: pd.DataFrame, rng,
+def classify(G: np.ndarray, samples: list[str], taxa: pd.DataFrame, rng,
              n_pc: int = 6, k: int = 15) -> pd.DataFrame:
     """Assign accessions to G. max / G. soja by k-nearest neighbours in genotype PC space.
 
     PCs come from a random 3,000-SNP subset (homozygous calls, mean-imputed, standardised). Labelled
-    accessions are the GRKN panel (config/grkn_panel.tsv, species as recorded) plus GRIN taxonomy for
-    genotyped accessions in the pedigree explorer (config/reference_taxa.tsv). An accession is G. soja
+    accessions: GRIN taxonomy of the genotyped accessions in jhgille2/soybase_grin_pedigree_explorer
+    (config/reference_taxa.tsv). An accession is G. soja
     when >= 80% of its k labelled neighbours (distance-weighted) are soja, G. max when <= 20%, otherwise
     intermediate. Labelled accessions do not vote for themselves, so their group is a genotype-based
     check of the recorded species. PC1 alone is not enough: a group of old Chinese G. max cultivars (Peking, Kingwa,
@@ -101,10 +100,8 @@ def classify(G: np.ndarray, samples: list[str], panel: pd.DataFrame, taxa: pd.Da
     P = (vt[:n_pc] * s[:n_pc, None]).T
     pc = pd.DataFrame({"accession": samples, "pc1": P[:, 0], "pc2": P[:, 1]})
     pc["acc_norm"] = pc.accession.map(norm_pi)
-    sp = dict(zip(panel.line.map(norm_pi), panel.species))
-    pc["panel_species"] = pc.acc_norm.map(sp).fillna("")
     ref = dict(zip(taxa.accession.map(norm_pi), taxa.taxon))
-    lab = pc.panel_species.where(pc.panel_species != "", pc.acc_norm.map(ref).fillna(""))
+    lab = pc.acc_norm.map(ref).fillna("")
     L = np.flatnonzero(lab.to_numpy() != "")
     y = (lab.to_numpy()[L] == "G. soja").astype(float)
     frac = np.empty(len(pc))
@@ -116,13 +113,12 @@ def classify(G: np.ndarray, samples: list[str], panel: pd.DataFrame, taxa: pd.Da
         nn = np.argsort(D, 1)[:, :k]
         w = 1 / (np.take_along_axis(D, nn, 1) + 1e-6)
         frac[i0:i0 + 2000] = (w * y[nn]).sum(1) / w.sum(1)
-    if pc.loc[pc.panel_species == "G. soja", "pc1"].median() < 0:
+    if pc.loc[frac >= 0.8, "pc1"].median() < pc.loc[frac <= 0.2, "pc1"].median():
         pc[["pc1", "pc2"]] *= -1
     pc["soja_neighbour_frac"] = frac
     pc["group"] = np.where(frac >= 0.8, "G. soja", np.where(frac <= 0.2, "G. max", "intermediate"))
-    pc["in_grkn_panel"] = np.where(pc.panel_species != "", "yes", "no")
     pc["label_used"] = lab.str.replace("G. ", "", regex=False)
-    return pc[["accession", "pc1", "pc2", "soja_neighbour_frac", "group", "in_grkn_panel", "label_used", "panel_species"]]
+    return pc[["accession", "pc1", "pc2", "soja_neighbour_frac", "group", "label_used"]]
 
 
 # ----------------------------------------------------------------------------- r2
@@ -262,7 +258,6 @@ def main() -> None:
 
     snps, samples, G = read_hmp(args.hmp)
     print(f"  {G.shape[0]:,} SNPs x {G.shape[1]:,} accessions")
-    panel = pd.read_csv(ROOT / "config" / "grkn_panel.tsv", sep="\t")
     pos = pd.read_csv(DATA / "positions" / "marker_positions.tsv.gz", sep="\t", low_memory=False)
     het = pd.read_csv(RAW / "reference" / "heterochromatin_song2016.tsv", sep="\t")
 
@@ -278,32 +273,21 @@ def main() -> None:
 
     # ---- species groups
     taxa = pd.read_csv(ROOT / "config" / "reference_taxa.tsv", sep="\t")
-    groups = classify(G, samples, panel, taxa, rng)
-    write_tsv(groups.drop(columns=["panel_species"]).round({"pc1": 3, "pc2": 3, "soja_neighbour_frac": 3}),
+    groups = classify(G, samples, taxa, rng)
+    write_tsv(groups.round({"pc1": 3, "pc2": 3, "soja_neighbour_frac": 3}),
               out / "accession_groups.tsv.gz")
     gc = groups.group.value_counts()
     print("  groups:", gc.to_dict())
-    pan = groups[groups.in_grkn_panel == "yes"]
-    mis = pan[pan.group != pan.panel_species]
-    print(f"  GRKN panel lines found: {len(pan)}; PC group differs from recorded species for {len(mis)}: "
-          f"{mis.accession.tolist()[:10]}")
 
     sets = {}
     acc = groups.reset_index(drop=True)
     for sp, n_take, tag in (("G. max", args.n_max, "max"), ("G. soja", args.n_soja, "soja")):
         idx = np.flatnonzero((acc.group == sp).to_numpy())
-        take = np.sort(rng.choice(idx, min(n_take, len(idx)), replace=False))
-        sets[f"collection_{tag}"] = (sp, "USDA collection (SoySNP50K, Song et al. 2015)", take)
-        pidx = np.flatnonzero(((acc.in_grkn_panel == "yes") & (acc.panel_species == sp)).to_numpy())
-        sets[f"grkn_panel_{tag}"] = (sp, "GRKN GWAS panel (same genotypes)", pidx)
-    # equal-size comparison: the panel's soja count sets n for a matched max sample
-    n_ps = len(sets["grkn_panel_soja"][2])
-    idx = np.flatnonzero((acc.group == "G. max").to_numpy())
-    sets["collection_max_n_matched"] = ("G. max", f"USDA collection, {n_ps} random G. max (n matched to panel soja)",
-                                        np.sort(rng.choice(idx, n_ps, replace=False)))
-    idx = np.flatnonzero((acc.group == "G. soja").to_numpy())
-    sets["collection_soja_n_matched"] = ("G. soja", f"USDA collection, {n_ps} random G. soja (n matched to panel soja)",
-                                         np.sort(rng.choice(idx, n_ps, replace=False)))
+        sets[f"collection_{tag}"] = (sp, f"USDA collection, {n_take} random {sp}",
+                                     np.sort(rng.choice(idx, min(n_take, len(idx)), replace=False)))
+        # small-sample sensitivity: LD estimated from 100 accessions, the size of a typical GWAS panel
+        sets[f"collection_{tag}_n100"] = (sp, f"USDA collection, 100 random {sp}",
+                                          np.sort(rng.choice(idx, 100, replace=False)))
 
     bins_rows, summ_rows, reg_rows, chr_rows, curves = [], [], [], [], {}
     mids = np.sqrt(BINS_BP[:-1] * BINS_BP[1:]); mids[0] = BINS_BP[1] / 2
@@ -401,7 +385,7 @@ def main() -> None:
                          "markers_per_Mb": (len(g) + 20) / Ltot * 1e6, "median_gap_bp": np.median(g),
                          "mean_gap_bp": g.mean(), "q90_gap_bp": np.quantile(g, 0.9), "max_gap_bp": g.max()})
         near, regs = np.concatenate(near_all), np.concatenate(reg_all)
-        for name in ("collection_max", "collection_soja", "grkn_panel_max", "grkn_panel_soja"):
+        for name in ("collection_max", "collection_soja", "collection_max_n100", "collection_soja_n100"):
             e_all = np.empty(len(near))
             for lab in ("euchromatic", "pericentromeric"):
                 sel = regs == lab
