@@ -1,0 +1,413 @@
+# Data dictionary for every table under data/ (raw sources in data/raw/ excepted).
+# scripts/validate.py checks each table's columns against this file (names and order), min_rows and
+# primary keys, and fails on any table under data/ that is not listed here.
+# All tables are UTF-8, tab-separated, one header row; .tsv.gz = gzip-compressed TSV. Empty cell =
+# unknown / not applicable. Multi-valued cells use ";".
+#
+# Assemblies: gnm1 = Glyma1.01 (Wm82.a1, native coordinates of both arrays), gnm2 = Wm82.a2.v1,
+# gnm4 = Wm82.a4.v1, gnm5 = Wm82 assembly 5 (LegumeInfo), gnm6 = Wm82.a6.v1 (Williams 82 ISU-01).
+# Chromosomes are written Gm01..Gm20; unplaced gnm1/gnm2 scaffolds keep their scaffold name.
+# Positions are 1-based (as in the SoyBase / LegumeInfo GFF3).
+# "gnm1fwd" orientation = the + strand of Glyma1.01, which is the orientation of the SNP names
+# (BARC_1.01_Gm01_2033_G_A: Williams 82 allele G, alternative A) and of the 60-bp flanking sequences.
+
+common_columns:
+  ss_id: &ss_id "dbSNP submitted SNP id (ss715578672); the primary key for every marker of both arrays."
+  chrom: &chrom "Chromosome (Gm01..Gm20) or scaffold on that assembly; empty if not placed."
+  pos: &pos "1-based position on that assembly (current SoyBase / LegumeInfo GFF3); empty if not placed."
+  strand: &strand "+ / -: strand of the assembly that carries the marker's flanking sequence as written (gnm1 orientation). - means the marker sits in a block inverted relative to Glyma1.01, so the gnm1 alleles must be complemented on this assembly."
+  ref: &ref "Base of the assembly at the SNP on its + strand, as reported by SoyBase (LIS ref_allele, restated on the + strand); empty for gnm2 (not reported)."
+
+tables:
+
+  # ------------------------------------------------------------------ markers
+  soysnp50k:
+    path: data/markers/soysnp50k.tsv.gz
+    primary_key: ss_id
+    min_rows: 60000
+    description: >
+      Every SNP designed for the SoySNP50K iSelect BeadChip (60,800; 52,041 with a working bead type,
+      on_array = yes), with names, alleles, the 60-bp flanking sequence, design scores, gene context and
+      the minor allele frequencies reported by Song et al. (2013). Start here for SNP metadata.
+    columns:
+      ss_id: *ss_id
+      snp_name: "SoySNP50K name on Glyma1.01 (BARC_1.01_Gm01_2033_G_A): chromosome, position, Williams 82 allele, alternative allele."
+      allele_name: "snp_name without the BARC_1.01_ prefix (Gm01_2033_G_A); the Name used by the BARCSoySNP6K manifest."
+      short_name: "Chromosome_position on Glyma1.01 (Gm01_2033), as used by many genotype files and SoybaseData."
+      rs_id: "dbSNP reference SNP id where known (only for SNPs in the Wyandot x PI 567301B 6K map table)."
+      on_array: "yes = bead type succeeded and the SNP is on the commercial SoySNP50K array; no = designed but failed."
+      in_6k: "yes = also on the BARCSoySNP6K array."
+      name_6k: "Name on the BARCSoySNP6K array (Gm01_1013695_A_G)."
+      chrom_gnm1: *chrom
+      pos_gnm1: *pos
+      wm82_allele: "Williams 82 allele (gnm1fwd orientation)."
+      alt_allele: "Alternative allele (gnm1fwd orientation)."
+      snp_class: "unambiguous ([A/C], [A/G], [T/C], [T/G]) or ambiguous_AT / ambiguous_CG. All SoySNP50K SNPs are unambiguous (Infinium II)."
+      flank_seq: "60 bp + [Wm82/alt] + 60 bp flanking sequence in gnm1fwd orientation (Song et al. 2013)."
+      priority_group: "Design priority group A-D (Song et al. 2013)."
+      snp_score: "Illumina design (SNP) score."
+      index_score: "Song et al. 2013 index score."
+      polymorphic: "yes / no / unknown: polymorphic in the validation panel."
+      gene_region_gnm1: "Position in a Glyma1 gene model (CDS, Intron, 5UTR, 3UTR); empty = intergenic or unknown."
+      gene_id_gnm2: "Wm82.a2.v1 gene model(s) containing the SNP (SoybaseData SNPChip50KData)."
+      gene_region_gnm2: "Region of the Wm82.a2.v1 gene model(s)."
+      maf_landrace: "Minor allele frequency in G. max landraces (Song et al. 2013)."
+      maf_elite: "MAF in elite G. max cultivars."
+      maf_gmax: "MAF in G. max overall."
+      maf_gsoja: "MAF in G. soja."
+      maf_landrace_elite_gsoja: "MAF across landraces, elite and G. soja."
+
+  soysnp6k:
+    path: data/markers/soysnp6k.tsv
+    primary_key: name_6k
+    min_rows: 6000
+    description: >
+      The 6,000 BARCSoySNP6K SNPs (all a subset of SoySNP50K) with their 6K and 50K names, Illumina id,
+      positions on five assemblies and genetic positions.
+    columns:
+      name_6k: "Name on the 6K array and in its manifest (Gm01_1013695_A_G)."
+      ss_id: *ss_id
+      snp_name_50k: "SoySNP50K name (BARC_1.01_...)."
+      short_name: "Chromosome_position on Glyma1.01."
+      rs_id: "dbSNP rs id where known."
+      ilmn_id_6k: "IlmnID from the BARCSoySNP6K manifest."
+      chrom_gnm1: *chrom
+      pos_gnm1: *pos
+      chrom_gnm2: *chrom
+      pos_gnm2: *pos
+      chrom_gnm4: *chrom
+      pos_gnm4: *pos
+      chrom_gnm5: *chrom
+      pos_gnm5: *pos
+      chrom_gnm6: *chrom
+      pos_gnm6: *pos
+      genetic_cM_wyandot: "cM in the Wyandot x PI 567301B map (2,545 SNPs; SoybaseData LinkageMap6k)."
+      predicted_cM_lpmerge: "cM predicted from the 50K/6K LPmerge consensus (SoybaseData ChipSNPsPredictedLinkagePositions)."
+
+  # ------------------------------------------------------------------ positions
+  marker_positions:
+    path: data/positions/marker_positions.tsv.gz
+    primary_key: ss_id
+    min_rows: 60000
+    description: >
+      Position, strand and reference base of every SoySNP50K / SoySNP6K SNP on Wm82 gnm1, gnm2, gnm4,
+      gnm5 and gnm6. Doubles as a coordinate converter between assembly versions. Strand on gnm2-gnm6 is
+      inferred from marker order against gnm1 (it agrees with the gnm4 and gnm6 GFF3 strand for > 99.9%).
+    columns:
+      ss_id: *ss_id
+      snp_name: "SoySNP50K name."
+      marker_sets: "SoySNP50K or SoySNP50K;SoySNP6K."
+      chrom_gnm1: *chrom
+      pos_gnm1: *pos
+      strand_gnm1: *strand
+      ref_gnm1: *ref
+      chrom_gnm2: *chrom
+      pos_gnm2: *pos
+      strand_gnm2: *strand
+      ref_gnm2: *ref
+      chrom_gnm4: *chrom
+      pos_gnm4: *pos
+      strand_gnm4: *strand
+      ref_gnm4: *ref
+      chrom_gnm5: *chrom
+      pos_gnm5: *pos
+      strand_gnm5: *strand
+      ref_gnm5: *ref
+      chrom_gnm6: *chrom
+      pos_gnm6: *pos
+      strand_gnm6: *strand
+      ref_gnm6: *ref
+      check_gnm4: &check "Strand-aware check of ref against the gnm1 alleles: wm82 = assembly base is the Williams 82 allele, alt = the alternative allele (Williams 82 seed-source differences), mismatch = neither (strand or placement doubtful; treat conversions for this SNP with care)."
+      check_gnm5: *check
+      check_gnm6: *check
+
+  placement_summary:
+    path: data/positions/placement_summary.tsv
+    min_rows: 15
+    description: "How many SNPs of each set are placed on each assembly, on a chromosome, on the - strand, or moved to another chromosome than in gnm1."
+    columns:
+      marker_set: "SoySNP50K_on_array (52,041), SoySNP50K_designed (60,800) or SoySNP6K (6,000)."
+      assembly: "gnm1..gnm6."
+      n_markers: "SNPs in the set."
+      n_placed: "SNPs with a position on the assembly."
+      n_on_chromosome: "Placed on Gm01..Gm20 (not a scaffold)."
+      n_minus_strand: "Placed on the - strand (in a block inverted relative to gnm1)."
+      n_other_chromosome_than_gnm1: "On a chromosome different from the gnm1 chromosome."
+
+  # ------------------------------------------------------------------ joins
+  snp6k_to_snp50k:
+    path: data/joins/snp6k_to_snp50k.tsv
+    primary_key: name_6k
+    min_rows: 6000
+    description: "6K <-> 50K crosswalk: every name form of the 6,000 shared SNPs side by side."
+    columns:
+      name_6k: "6K array name (Gm01_1013695_A_G)."
+      ilmn_id_6k: "6K IlmnID."
+      ss_id: *ss_id
+      rs_id: "dbSNP rs id where known."
+      snp_name_50k: "SoySNP50K name (BARC_1.01_Gm01_1013695_A_G)."
+      short_name: "Glyma1.01 chromosome_position."
+      name_gnm2: "Wm82.a2.v1 style name (Chr01_1013994_A_G) from the SoyNAM files, or built from pos_gnm2."
+      short_name_gnm2: "Wm82.a2.v1 chromosome_position (Gm01_1013994)."
+      wm82_allele: "Williams 82 allele (gnm1fwd)."
+      alt_allele: "Alternative allele (gnm1fwd)."
+      same_alleles: "yes = the allele order in the 6K name equals the 50K name (true for all 6,000)."
+
+  marker_aliases:
+    path: data/joins/marker_aliases.tsv.gz
+    min_rows: 300000
+    description: >
+      Long table of every identifier seen for a SNP -> ss_id. Join any genotype file whose marker column
+      uses one of these forms (ss ids, BARC names, short names on gnm1/gnm2/gnm4/gnm6, 6K names, IlmnIDs,
+      rs ids). Drop rows with ambiguous = yes before joining on short names.
+    columns:
+      alias: "Identifier as it appears in a data file."
+      alias_type: "ss_id, ss_number, snp50k_name_gnm1, snp_name_gnm1_no_prefix, short_name_gnm1, snp_name_gnm2, short_name_gnm2, short_name_gnm4, short_name_gnm6, dbsnp_rs, ilmn_id_6k, barc_a1_name, barc_a2_name."
+      ss_id: *ss_id
+      ambiguous: "yes = the same alias text maps to more than one ss id (two SNPs at one position)."
+
+  # ------------------------------------------------------------------ conversions
+  allele_codes:
+    path: data/conversions/allele_codes.tsv.gz
+    primary_key: ss_id
+    min_rows: 60000
+    description: >
+      Illumina A/B allele codes of every SNP and the nucleotide each code means in TOP orientation and on
+      the + strand of each assembly. For the 6,000 6K SNPs A/B come from the BARCSoySNP6K manifest; for
+      the rest they are derived from the flanking sequence with Illumina's TOP/BOT rules (the derivation
+      reproduces the 6K manifest for 6,000 / 6,000 SNPs).
+    columns:
+      ss_id: *ss_id
+      snp_name: "SoySNP50K name."
+      in_6k: "yes = on the 6K array."
+      wm82_allele: "Williams 82 allele (gnm1fwd)."
+      alt_allele: "Alternative allele (gnm1fwd)."
+      snp_class: "unambiguous / ambiguous_AT / ambiguous_CG."
+      fwd_strand_topbot: "TOP or BOT: Illumina strand designation of the gnm1fwd flanking sequence."
+      top_a: "A allele on the TOP strand (always A for unambiguous SNPs)."
+      top_b: "B allele on the TOP strand (C or G)."
+      a_allele_gnm1fwd: "A allele in gnm1fwd orientation (the orientation of the SNP names and SoyBase HapMap allele letters)."
+      b_allele_gnm1fwd: "B allele in gnm1fwd orientation."
+      ab_source: "BARCSoySNP6K manifest or derived from flanking sequence."
+      ab_matches_derived: "For 6K SNPs: yes = the manifest A/B equals the derivation."
+      a_allele_gnm2: "A allele on the + strand of gnm2 (complemented where strand_gnm2 = -)."
+      b_allele_gnm2: "B allele on the + strand of gnm2."
+      a_allele_gnm4: "A allele on the + strand of gnm4."
+      b_allele_gnm4: "B allele on the + strand of gnm4."
+      a_allele_gnm5: "A allele on the + strand of gnm5."
+      b_allele_gnm5: "B allele on the + strand of gnm5."
+      a_allele_gnm6: "A allele on the + strand of gnm6."
+      b_allele_gnm6: "B allele on the + strand of gnm6."
+      ref_is_a_gnm4: "yes = the gnm4 reference base is the A allele (so AA = homozygous reference on gnm4)."
+
+  genotype_lookup:
+    path: data/conversions/genotype_lookup.tsv.gz
+    min_rows: 180000
+    description: >
+      One row per SNP and A/B genotype (AA, AB, BB): the nucleotide genotype it corresponds to in TOP
+      orientation, gnm1fwd orientation and on the + strand of gnm2, gnm4, gnm5 and gnm6. Join on
+      (ss_id, ab_genotype) to recode an AB-format GenomeStudio export.
+    columns:
+      ss_id: *ss_id
+      ab_genotype: "AA, AB or BB."
+      top_genotype: "Genotype in Illumina TOP orientation."
+      gnm1fwd_genotype: "Genotype in gnm1fwd orientation (Williams 82 / alt letters; = Illumina 'forward' of the 6K tables in SoybaseData)."
+      gnm2_genotype: "Genotype on the + strand of Wm82.a2.v1."
+      gnm4_genotype: "Genotype on the + strand of Wm82.a4.v1."
+      gnm5_genotype: "Genotype on the + strand of Wm82 assembly 5."
+      gnm6_genotype: "Genotype on the + strand of Wm82.a6.v1."
+
+  # ------------------------------------------------------------------ manifests
+  soysnp6k_manifest:
+    path: data/manifests/soysnp6k_manifest.tsv
+    primary_key: IlmnID
+    min_rows: 6000
+    description: >
+      BARCSoySNP6K Illumina manifest fields that are available (IlmnID, Name, IlmnStrand, SNP, the F/R
+      code of the IlmnID) plus positions and sequences in manifest style. Probe sequences and bead
+      addresses are not included (the original .csv/.bpm manifest is not in a public source).
+    columns:
+      IlmnID: "Illumina id (Name-0_T_F_1604563816: IlmnStrand T/B, source F/R, design id)."
+      Name: "SNP name (Gm01_1013695_A_G)."
+      IlmnStrand: "TOP or BOT: strand of the assay probe."
+      SNP: "[A/B] alleles written on the IlmnStrand."
+      SourceStrand_FR: "F / R from the IlmnID: whether the gnm1fwd sequence is the probe's strand (F) or its reverse complement (R)."
+      Chr: "Glyma1.01 chromosome number."
+      MapInfo: "Glyma1.01 position."
+      SourceSeq: "Flanking sequence in gnm1fwd orientation (from the 50K design table)."
+      TopGenomicSeq: "SourceSeq written on the TOP strand."
+      ss_id: *ss_id
+      A_allele_gnm1fwd: "A allele in gnm1fwd orientation (SoybaseData snp_ab_conversion_6k a_allele)."
+      B_allele_gnm1fwd: "B allele in gnm1fwd orientation."
+
+  soysnp50k_manifest_fields:
+    path: data/manifests/soysnp50k_manifest_fields.tsv.gz
+    primary_key: ss_id
+    min_rows: 60000
+    description: >
+      Manifest-style fields for every SoySNP50K SNP rebuilt from the published design table: position,
+      source sequence, TOP/BOT designation, [A/B] on TOP, TopGenomicSeq and the A/B alleles in gnm1fwd
+      orientation. IlmnID, IlmnStrand (probe strand) and probe sequences are not derivable and are not
+      included; drop the official SoySNP50K manifest into data/raw/ if one becomes available.
+    columns:
+      Name: "SNP name as in the 6K manifest style (Gm01_2033_G_A)."
+      Name_BARC: "SoySNP50K name (BARC_1.01_Gm01_2033_G_A)."
+      ss_id: *ss_id
+      on_array: "yes = on the commercial array."
+      Chr: "Glyma1.01 chromosome number (or scaffold)."
+      MapInfo: "Glyma1.01 position."
+      SourceSeq: "Flanking sequence in gnm1fwd orientation."
+      SourceStrand_TopBot: "TOP / BOT designation of SourceSeq."
+      SNP_TOP: "[A/B] alleles on the TOP strand."
+      TopGenomicSeq: "SourceSeq written on the TOP strand."
+      A_allele_gnm1fwd: "A allele in gnm1fwd orientation."
+      B_allele_gnm1fwd: "B allele in gnm1fwd orientation."
+      ab_source: "BARCSoySNP6K manifest or derived from flanking sequence."
+
+  # ------------------------------------------------------------------ LD
+  accession_groups:
+    path: data/ld/accession_groups.tsv.gz
+    primary_key: accession
+    min_rows: 20000
+    description: >
+      Species group of each of the 20,087 accessions in the SoyBase SoySNP50K data set, from k-nearest
+      neighbours in genotype PC space (labels: GRKN panel species and GRIN taxonomy; leave-one-out), used
+      to draw the G. max and G. soja samples for LD.
+    columns:
+      accession: "Accession id as in the SoyBase HapMap."
+      pc1: "Genotype PC1 (oriented so G. soja is positive)."
+      pc2: "Genotype PC2."
+      soja_neighbour_frac: "Distance-weighted fraction of the 15 nearest labelled accessions that are G. soja."
+      group: "G. soja (>= 0.8), G. max (<= 0.2) or intermediate."
+      in_grkn_panel: "yes = line of the GRKN GWAS panel (config/grkn_panel.tsv)."
+      label_used: "Label this accession contributed to the classifier (max / soja / empty)."
+
+  ld_decay_summary:
+    path: data/ld/ld_decay_summary.tsv
+    primary_key: set
+    min_rows: 6
+    description: "Genome-wide LD decay per sample set: mean r2 in distance classes, half-decay distance and distances at which mean r2 falls to 0.5 / 0.3 / 0.2 / 0.1."
+    columns:
+      set: "collection_max / collection_soja (1,000 random accessions each), grkn_panel_max / grkn_panel_soja, collection_*_n_matched (73 random accessions, the size of the panel's soja set)."
+      species: "G. max or G. soja."
+      description: "Sample set."
+      n_accessions: "Accessions in the set."
+      n_snps: "SNPs after filters (MAF >= 0.05 and call rate >= 0.8 within the set, homozygous calls only)."
+      n_pairs: "SNP pairs on the same chromosome within 3 Mb."
+      r2_unlinked: "Mean r2 of random pairs on different chromosomes (background)."
+      r2_first_bin: "Smoothed mean r2 of pairs < 500 bp apart."
+      mean_r2_0_10kb: "Mean r2 of pairs < 10 kb apart."
+      mean_r2_10_25kb: "Mean r2 of pairs 10-25 kb apart."
+      mean_r2_50_100kb: "Mean r2 of pairs 50-100 kb apart."
+      mean_r2_250_500kb: "Mean r2 of pairs 250-500 kb apart."
+      half_decay_bp: "Distance at which the smoothed mean r2 falls halfway from r2_first_bin to r2_unlinked."
+      d_r2_0.5_bp: "Distance at which the smoothed mean r2 falls to 0.5 (empty: never above it)."
+      d_r2_0.3_bp: "Distance at which mean r2 falls to 0.3."
+      d_r2_0.2_bp: "Distance at which mean r2 falls to 0.2."
+      d_r2_0.1_bp: "Distance at which mean r2 falls to 0.1 (empty: not within 3 Mb)."
+      rho_hill_weir_per_bp: "Population recombination parameter per bp from a Hill & Weir (1988) fit (fits G. soja well, G. max poorly; for reference only)."
+      markers_needed_half_decay: "Evenly spaced markers needed so no point of Wm82.a4 is farther than half_decay_bp from one."
+      markers_needed_r2_0.2: "Evenly spaced markers needed so no point is farther than d_r2_0.2_bp from one."
+
+  ld_decay_by_region:
+    path: data/ld/ld_decay_by_region.tsv
+    min_rows: 12
+    description: "As ld_decay_summary, split into euchromatic arms and pericentromeric regions (Song et al. 2016 boundaries on gnm2, applied to the left SNP of each pair)."
+    columns:
+      set: "Sample set (see ld_decay_summary)."
+      region: "euchromatic or pericentromeric."
+      n_pairs: "SNP pairs."
+      r2_unlinked: "Background r2 (genome-wide)."
+      r2_first_bin: "Smoothed mean r2 of pairs < 500 bp apart."
+      mean_r2_0_10kb: "Mean r2 of pairs < 10 kb apart."
+      mean_r2_10_25kb: "Mean r2 of pairs 10-25 kb apart."
+      mean_r2_50_100kb: "Mean r2 of pairs 50-100 kb apart."
+      mean_r2_250_500kb: "Mean r2 of pairs 250-500 kb apart."
+      half_decay_bp: "Half-decay distance (see ld_decay_summary)."
+      d_r2_0.5_bp: "Distance at which mean r2 falls to 0.5."
+      d_r2_0.3_bp: "Distance at which mean r2 falls to 0.3."
+      d_r2_0.2_bp: "Distance at which mean r2 falls to 0.2."
+      d_r2_0.1_bp: "Distance at which mean r2 falls to 0.1."
+
+  ld_decay_bins:
+    path: data/ld/ld_decay_bins.tsv
+    min_rows: 100
+    description: "Mean, median and 90th percentile r2 of SNP pairs in distance bins, per sample set and region (all / euchromatic / pericentromeric). The points of figures/ld_decay_max_vs_soja.png."
+    columns:
+      set: "Sample set."
+      region: "all, euchromatic or pericentromeric."
+      bin_start_bp: "Bin start (bp, inclusive)."
+      bin_end_bp: "Bin end (bp, exclusive)."
+      n_pairs: "Pairs in the bin."
+      mean_r2: "Mean r2 (empty if < 20 pairs)."
+      median_r2: "Median r2."
+      q90_r2: "90th percentile of r2."
+
+  ld_decay_curves:
+    path: data/ld/ld_decay_curves.tsv.gz
+    min_rows: 400
+    description: "Smoothed (monotone, log-distance interpolated) mean-r2 curves evaluated on a distance grid; one column per set and set|region."
+    columns:
+      distance_bp: "Distance between SNPs (bp)."
+      collection_max: "Smoothed mean r2."
+      collection_max|euchromatic: "Smoothed mean r2."
+      collection_max|pericentromeric: "Smoothed mean r2."
+      grkn_panel_max: "Smoothed mean r2."
+      grkn_panel_max|euchromatic: "Smoothed mean r2."
+      grkn_panel_max|pericentromeric: "Smoothed mean r2."
+      collection_soja: "Smoothed mean r2."
+      collection_soja|euchromatic: "Smoothed mean r2."
+      collection_soja|pericentromeric: "Smoothed mean r2."
+      grkn_panel_soja: "Smoothed mean r2."
+      grkn_panel_soja|euchromatic: "Smoothed mean r2."
+      grkn_panel_soja|pericentromeric: "Smoothed mean r2."
+      collection_max_n_matched: "Smoothed mean r2."
+      collection_max_n_matched|euchromatic: "Smoothed mean r2."
+      collection_max_n_matched|pericentromeric: "Smoothed mean r2."
+      collection_soja_n_matched: "Smoothed mean r2."
+      collection_soja_n_matched|euchromatic: "Smoothed mean r2."
+      collection_soja_n_matched|pericentromeric: "Smoothed mean r2."
+
+  ld_decay_by_chromosome:
+    path: data/ld/ld_decay_by_chromosome.tsv
+    min_rows: 100
+    description: "Short- and medium-range mean r2 per chromosome and sample set."
+    columns:
+      set: "Sample set."
+      chromosome: "Gm01..Gm20."
+      n_pairs: "SNP pairs."
+      mean_r2_0_25kb: "Mean r2 of pairs < 25 kb apart."
+      mean_r2_50_100kb: "Mean r2 of pairs 50-100 kb apart."
+      first_bin_below_0.2_bp: "Start of the first distance bin whose mean r2 is < 0.2."
+
+  marker_spacing:
+    path: data/ld/marker_spacing.tsv
+    min_rows: 42
+    description: "Spacing of SoySNP50K (on-array) and SoySNP6K SNPs on Wm82.a4, per chromosome and genome-wide."
+    columns:
+      array: "SoySNP50K or SoySNP6K."
+      chromosome: "Gm01..Gm20 or Genome."
+      length_bp_gnm4: "Chromosome length on Wm82.a4."
+      n_markers: "SNPs placed on the chromosome."
+      markers_per_Mb: "SNPs per Mb."
+      median_gap_bp: "Median distance between adjacent SNPs."
+      mean_gap_bp: "Mean distance between adjacent SNPs."
+      q90_gap_bp: "90th percentile of the gaps."
+      max_gap_bp: "Largest gap."
+
+  array_tagging:
+    path: data/ld/array_tagging.tsv
+    min_rows: 24
+    description: >
+      How well each array covers the genome given the LD decay of each sample set: for a 1-kb grid of
+      Wm82.a4 positions, the distance to the nearest array SNP and the mean r2 expected at that distance
+      (region-specific curves).
+    columns:
+      array: "SoySNP50K or SoySNP6K."
+      set: "Sample set whose LD decay is used."
+      region: "genome, euchromatic or pericentromeric."
+      frac_genome: "Fraction of grid points in the region."
+      median_dist_to_nearest_marker_bp: "Median distance from a grid point to the nearest array SNP."
+      mean_expected_r2_nearest_marker: "Mean of the smoothed mean-r2 curve at that distance (an average expectation, not a per-variant prediction)."
+      frac_expected_r2_ge_0.2: "Fraction of grid points whose expected r2 with the nearest SNP is >= 0.2."
+      frac_within_half_decay: "Fraction of grid points within the region's half-decay distance of an array SNP."

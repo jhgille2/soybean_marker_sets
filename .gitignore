@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+*.hmp.txt
+*.hmp.txt.gz
+*.npz
