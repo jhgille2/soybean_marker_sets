@@ -74,7 +74,7 @@ def fig_decay():
     fig.text(0.01, 0.01, "Points: binned mean r² of SNP pairs; lines: monotone smooth of the bins; diamond: r² halfway between the shortest bin and unlinked pairs. Source: data/ld/ld_decay_bins.tsv, "
              "ld_decay_curves.tsv.gz", fontsize=7.5, color=INK2)
     fig.tight_layout(rect=(0, 0.1, 1, 1))
-    fig.savefig(FIG / "ld_decay_max_vs_soja.png", dpi=150)
+    fig.savefig(FIG / "ld_decay_usda_max_vs_soja.png", dpi=150)
     plt.close(fig)
 
 

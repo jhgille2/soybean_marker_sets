@@ -14,7 +14,7 @@ the [linkage map directory](https://github.com/jhgille2/soybean_linkage_map_dire
 - Names, alleles, strands and manifests: [`docs/CONVERSIONS.md`](docs/CONVERSIONS.md)
 - LD decay in max vs soja and what the arrays tag: [`docs/LD.md`](docs/LD.md)
 
-![LD decay, max vs soja](figures/ld_decay_max_vs_soja.png)
+![LD decay, max vs soja](figures/ld_decay_usda_max_vs_soja.png)
 
 ## Headline numbers
 

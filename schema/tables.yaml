@@ -331,7 +331,7 @@ tables:
   ld_decay_bins:
     path: data/ld/ld_decay_bins.tsv
     min_rows: 100
-    description: "Mean, median and 90th percentile r2 of SNP pairs in distance bins, per sample set and region (all / euchromatic / pericentromeric). The points of figures/ld_decay_max_vs_soja.png."
+    description: "Mean, median and 90th percentile r2 of SNP pairs in distance bins, per sample set and region (all / euchromatic / pericentromeric). The points of figures/ld_decay_usda_max_vs_soja.png."
     columns:
       set: "Sample set."
       region: "all, euchromatic or pericentromeric."

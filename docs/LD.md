@@ -9,7 +9,7 @@ the half-decay distance from any array SNP. The 6K array covers only about 15% o
 genome by the same measure. Samples of 100 accessions give the same answer as samples of 1,000, so
 these figures apply to panels of typical GWAS size.
 
-![LD decay, max vs soja](../figures/ld_decay_max_vs_soja.png)
+![LD decay, max vs soja](../figures/ld_decay_usda_max_vs_soja.png)
 
 ## Numbers
 
