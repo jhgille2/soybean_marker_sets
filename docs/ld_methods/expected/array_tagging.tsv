@@ -1,0 +1,13 @@
+array	species	region	frac_genome	median_dist_to_nearest_marker_bp	frac_within_half_decay
+SoySNP50K	max	genome	1	9454	0.992218
+SoySNP50K	max	euchromatic	0.471378	4578	0.985902
+SoySNP50K	max	pericentromeric	0.528622	16866	0.997849
+SoySNP50K	soja	genome	1	9454	0.704831
+SoySNP50K	soja	euchromatic	0.471378	4578	0.590225
+SoySNP50K	soja	pericentromeric	0.528622	16866	0.807026
+SoySNP6K	max	genome	1	60331	0.843546
+SoySNP6K	max	euchromatic	0.471378	25575	0.784767
+SoySNP6K	max	pericentromeric	0.528622	168351	0.89596
+SoySNP6K	soja	genome	1	60331	0.147299
+SoySNP6K	soja	euchromatic	0.471378	25575	0.128301
+SoySNP6K	soja	pericentromeric	0.528622	168351	0.164239

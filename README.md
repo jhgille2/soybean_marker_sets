@@ -12,7 +12,8 @@ the [linkage map directory](https://github.com/jhgille2/soybean_linkage_map_dire
 - Column definitions: [`schema/tables.yaml`](schema/tables.yaml)
 - Guide for AI agents (which table answers which question, pitfalls): [`AGENTS.md`](AGENTS.md)
 - Names, alleles, strands and manifests: [`docs/CONVERSIONS.md`](docs/CONVERSIONS.md)
-- LD decay in max vs soja and what the arrays tag: [`docs/LD.md`](docs/LD.md)
+- LD decay in max vs soja and what the arrays tag: [`docs/LD.md`](docs/LD.md); how it is
+  calculated, step by step in R and Python: [`docs/LD_METHODS.md`](docs/LD_METHODS.md)
 
 ![LD decay, max vs soja](figures/ld_decay_usda_max_vs_soja.png)
 

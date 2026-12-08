@@ -9,7 +9,8 @@ nucleotides, and judge whether array density is adequate for LD in _G. max_ or _
 
 1. `data/catalog.json`: every table with path, rows, primary key, columns and description.
 2. `schema/tables.yaml`: definition of every column. Read it before interpreting one.
-3. `docs/CONVERSIONS.md` (names, orientations, A/B) and `docs/LD.md` (LD results and method).
+3. `docs/CONVERSIONS.md` (names, orientations, A/B) and `docs/LD.md` (LD results and method;
+   `docs/LD_METHODS.md` walks through the calculation in R and Python).
 
 ## Which table answers which question
 

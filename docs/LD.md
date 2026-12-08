@@ -69,6 +69,10 @@ _G. soja_ needs more than that, concentrated in the euchromatic arms.
 
 ## Data and method
 
+A step-by-step walkthrough of the calculation, with equivalent commented R and Python code that
+runs on the HapMap and gives identical results in both languages, is in
+[LD_METHODS.md](LD_METHODS.md). In brief:
+
 - **Genotypes.** SoyBase "SNP50K Wm82.a4 HapMap" (`glyma.Wm82.gnm4.div.Song_Hyten_2015.hmp.txt`,
   BGZF, 128 MB; 41,245 SNPs x 20,087 USDA accessions; Song et al. 2015 G3 5:1999). Not committed
   (size). Its positions are 1 bp greater than the current SoyBase gnm4 GFF3 (fixed upstream in
