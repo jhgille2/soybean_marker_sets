@@ -422,9 +422,11 @@ tables:
       max_like_pct: "% of called span in windows with LOD < -3."
       unresolved_pct: "% of called span with |LOD| <= 3."
       foreign_pct: "max_like_pct for G. soja, soja_like_pct for G. max, empty for intermediate."
+      foreign_rare_pct: "foreign_pct counting only windows where the foreign call is rare in the group (<= 10% of its called accessions; cross_species_windows shared_in_* = no): candidate introgression rather than shared haplotypes."
       n_foreign_segments: "Runs of consecutive foreign windows (see cross_species_segments)."
-      longest_foreign_segment_Mb: "Longest foreign run (Mb; 0 if none)."
-      reference_core: "yes if the accession was in the round-2 species reference (foreign_pct < 5)."
+      longest_foreign_segment_Mb: "Longest foreign run (Mb; 0 if none). Windows average ~4 Mb, so one window can exceed 5 Mb."
+      longest_foreign_segment_windows: "Most windows in one foreign run (0 if none)."
+      reference_core: "yes if the accession was in the round-2 species reference (foreign_rare_pct < 5)."
 
   cross_species_segments:
     path: data/ld/cross_species_segments.tsv.gz
@@ -437,6 +439,7 @@ tables:
       start_bp: "First diagnostic SNP of the first window."
       end_bp: "Last diagnostic SNP of the last window."
       n_windows: "Foreign windows in the run."
+      n_rare_windows: "Of those, windows where the foreign call is rare in the group (not shared)."
       Mb: "end_bp - start_bp in Mb (0 for a one-SNP-wide window)."
 
   cross_species_summary:
@@ -450,13 +453,16 @@ tables:
       median_soja_like_pct: "Median soja_like_pct."
       median_max_like_pct: "Median max_like_pct."
       median_foreign_pct: "Median foreign_pct (empty for intermediate)."
-      q90_foreign_pct: "90th percentile of foreign_pct."
+      median_foreign_rare_pct: "Median foreign_rare_pct (empty for intermediate)."
       n_foreign_ge_1pct: "Accessions with foreign_pct >= 1 (intermediate: the smaller of the soja- and max-like shares)."
       n_foreign_ge_5pct: "As above, >= 5%."
       n_foreign_ge_10pct: "As above, >= 10%."
       n_foreign_ge_25pct: "As above, >= 25%."
-      n_segment_ge_5Mb: "Accessions with a foreign segment >= 5 Mb."
-      n_segment_ge_10Mb: "Accessions with a foreign segment >= 10 Mb."
+      n_foreign_rare_ge_1pct: "Accessions with foreign_rare_pct >= 1 (0 for intermediate)."
+      n_foreign_rare_ge_5pct: "As above, >= 5%."
+      n_foreign_rare_ge_10pct: "As above, >= 10%."
+      n_foreign_rare_ge_25pct: "As above, >= 25%."
+      n_segment_ge_3_windows: "Accessions with a run of >= 3 consecutive foreign windows (>= 75 diagnostic SNPs)."
 
   cross_species_windows:
     path: data/ld/cross_species_windows.tsv.gz
@@ -473,12 +479,14 @@ tables:
       max_called: "G. max accessions with >= 10 calls."
       max_soja_like_frac: "Fraction of those painted soja-like."
       max_unresolved_frac: "Fraction of those unresolved (|LOD| <= 3)."
+      shared_in_soja: "yes if soja_max_like_frac > 0.10 (max-like haplotype common in G. soja here)."
+      shared_in_max: "yes if max_soja_like_frac > 0.10 (soja-like haplotype common in G. max here)."
 
   cross_species_ld:
     path: data/ld/cross_species_ld.tsv
     primary_key: set
     min_rows: 4
-    description: "LD decay (methods of ld_decay_summary) in random samples of each species split by foreign_pct: all, clean (< 5%) and admixed (>= 10%, when >= 100 accessions)."
+    description: "LD decay (methods of ld_decay_summary) in random samples of each species split by foreign_rare_pct: all, clean (< 5%) and admixed (>= 10%, when >= 100 accessions)."
     columns:
       set: "soja_all, soja_clean, soja_admixed, max_all, max_clean, max_admixed."
       description: "Sample set."
