@@ -138,7 +138,54 @@ def fig_pca():
     plt.close(fig)
 
 
+def fig_cross_species():
+    """Share of each accession painted as the other species, and where in the genome that happens."""
+    a = pd.read_csv(LD / "cross_species_ancestry.tsv.gz", sep="\t")
+    w = pd.read_csv(LD / "cross_species_windows.tsv.gz", sep="\t")
+    fig, ax = plt.subplots(figsize=(6.5, 4.4))
+    for grp, col, lab in (("G. soja", SOJA, "G. soja: max-like share"), ("G. max", MAX, "G. max: soja-like share")):
+        f = np.sort(a.loc[a.group == grp, "foreign_pct"].dropna().to_numpy())
+        y = 1 - np.arange(len(f)) / len(f)
+        ax.step(f, y, where="post", color=col, lw=2, label=f"{lab} (n = {len(f):,})")
+    for t in (5, 10, 25):
+        ax.axvline(t, color=INK2, lw=0.8, ls=":", zorder=0)
+    ax.set_xlim(0, 60); ax.set_ylim(0, 1)
+    ax.set_xlabel("% of called genome painted as the other species")
+    ax.set_ylabel("fraction of accessions with at least this share")
+    ax.legend(loc="upper right", fontsize=8.5)
+    ax.set_title("Cross-species segments in the USDA collection (SoySNP50K)", fontsize=10, loc="left")
+    fig.tight_layout()
+    fig.savefig(FIG / "cross_species_share.png", dpi=150)
+    plt.close(fig)
+
+    chroms = pd.read_csv(DATA / "raw" / "reference" / "chromosomes.tsv", sep="\t")
+    off = dict(zip(chroms.iloc[:, 0], np.concatenate([[0], np.cumsum(chroms.length_gnm4.to_numpy())[:-1]])))
+    w["x"] = w.chrom.map(off) + (w.start_bp + w.end_bp) / 2
+    fig, ax = plt.subplots(figsize=(11, 3.6))
+    for c in w.chrom.unique():
+        q = w[w.chrom == c]
+        ax.plot(q.x / 1e6, 100 * q.soja_max_like_frac, color=SOJA, lw=1.6)
+        ax.plot(q.x / 1e6, 100 * q.max_soja_like_frac, color=MAX, lw=1.6)
+    for i, c in enumerate(chroms.iloc[:, 0]):
+        if i % 2:
+            ax.axvspan(off[c] / 1e6, (off[c] + chroms.length_gnm4.iloc[i]) / 1e6, color=GRID, alpha=0.5, lw=0, zorder=0)
+    ax.set_xticks([(off[c] + L / 2) / 1e6 for c, L in zip(chroms.iloc[:, 0], chroms.length_gnm4)])
+    ax.set_xticklabels([c.replace("Gm", "") for c in chroms.iloc[:, 0]])
+    ax.grid(axis="x", visible=False)
+    ax.set_xlim(0, (off[chroms.iloc[-1, 0]] + chroms.length_gnm4.iloc[-1]) / 1e6)
+    ax.set_xlabel("chromosome (Wm82.a4)"); ax.set_ylabel("% of accessions")
+    ax.plot([], [], color=SOJA, lw=1.6, label="G. soja accessions with a max-like window")
+    ax.plot([], [], color=MAX, lw=1.6, label="G. max accessions with a soja-like window")
+    ax.legend(loc="upper left", fontsize=8.5, ncol=2)
+    ax.set_title("Windows of 25 diagnostic SNPs painted as the other species", fontsize=10, loc="left")
+    fig.tight_layout()
+    fig.savefig(FIG / "cross_species_windows.png", dpi=150)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     FIG.mkdir(exist_ok=True)
     fig_decay(); fig_region(); fig_tagging(); fig_pca()
+    if (LD / "cross_species_ancestry.tsv.gz").exists():
+        fig_cross_species()
     print("  wrote figures/*.png")

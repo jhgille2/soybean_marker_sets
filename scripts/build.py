@@ -2,7 +2,7 @@
 
     python scripts/build.py                 # marker tables only; LD tables are kept as committed
     python scripts/build.py --no-plots      # skip figures
-    python scripts/build.py --hmp PATH      # also recompute LD from the SoyBase SoySNP50K HapMap (~5 min)
+    python scripts/build.py --hmp PATH      # also recompute LD and cross-species segments from the SoyBase SoySNP50K HapMap
 """
 from __future__ import annotations
 
@@ -21,7 +21,9 @@ def run(script: str, *args: str) -> None:
 if __name__ == "__main__":
     run("build_markers.py")
     if "--hmp" in sys.argv:
-        run("ld_decay.py", "--hmp", sys.argv[sys.argv.index("--hmp") + 1])
+        hmp = sys.argv[sys.argv.index("--hmp") + 1]
+        run("ld_decay.py", "--hmp", hmp)
+        run("cross_species.py", "--hmp", hmp)
     run("build_catalog.py")
     if "--no-plots" not in sys.argv:
         run("plot_ld.py")

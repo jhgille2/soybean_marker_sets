@@ -404,3 +404,90 @@ tables:
       mean_expected_r2_nearest_marker: "Mean of the smoothed mean-r2 curve at that distance (an average expectation, not a per-variant prediction)."
       frac_expected_r2_ge_0.2: "Fraction of grid points whose expected r2 with the nearest SNP is >= 0.2."
       frac_within_half_decay: "Fraction of grid points within the region's half-decay distance of an array SNP."
+
+  cross_species_ancestry:
+    path: data/ld/cross_species_ancestry.tsv.gz
+    primary_key: accession
+    min_rows: 20000
+    description: >
+      Local species ancestry of every SoySNP50K accession: share of the called genome in windows of 25
+      diagnostic SNPs painted soja-like or max-like (scripts/cross_species.py; method of
+      jhgille2/snf_parentage_analysis). Foreign = max-like in a G. soja accession, soja-like in a G. max one.
+    columns:
+      accession: "Accession id as in the SoyBase genotype file."
+      group: "Species group from accession_groups.tsv.gz."
+      label_used: "GRIN taxonomy label used by the classifier (max / soja / empty)."
+      called_Mb: "Span (Mb, Wm82.a4) of windows with >= 10 called diagnostic SNPs."
+      soja_like_pct: "% of called span in windows with LOD > 3 (soja reference over max reference)."
+      max_like_pct: "% of called span in windows with LOD < -3."
+      unresolved_pct: "% of called span with |LOD| <= 3."
+      foreign_pct: "max_like_pct for G. soja, soja_like_pct for G. max, empty for intermediate."
+      n_foreign_segments: "Runs of consecutive foreign windows (see cross_species_segments)."
+      longest_foreign_segment_Mb: "Longest foreign run (Mb; 0 if none)."
+      reference_core: "yes if the accession was in the round-2 species reference (foreign_pct < 5)."
+
+  cross_species_segments:
+    path: data/ld/cross_species_segments.tsv.gz
+    min_rows: 1000
+    description: "Runs of consecutive foreign windows on one chromosome (max-like in G. soja, soja-like in G. max); windows without calls do not break a run. Positions Wm82.a4."
+    columns:
+      accession: "Accession id."
+      group: "G. soja or G. max."
+      chrom: "Gm01..Gm20."
+      start_bp: "First diagnostic SNP of the first window."
+      end_bp: "Last diagnostic SNP of the last window."
+      n_windows: "Foreign windows in the run."
+      Mb: "end_bp - start_bp in Mb (0 for a one-SNP-wide window)."
+
+  cross_species_summary:
+    path: data/ld/cross_species_summary.tsv
+    min_rows: 3
+    description: "Counts of accessions with foreign segments, by species group and by GRIN label within group."
+    columns:
+      group: "G. soja, G. max or intermediate."
+      grin_label: "all, GRIN G. soja, GRIN G. max or no GRIN label (config/reference_taxa.tsv)."
+      n_accessions: "Accessions."
+      median_soja_like_pct: "Median soja_like_pct."
+      median_max_like_pct: "Median max_like_pct."
+      median_foreign_pct: "Median foreign_pct (empty for intermediate)."
+      q90_foreign_pct: "90th percentile of foreign_pct."
+      n_foreign_ge_1pct: "Accessions with foreign_pct >= 1 (intermediate: the smaller of the soja- and max-like shares)."
+      n_foreign_ge_5pct: "As above, >= 5%."
+      n_foreign_ge_10pct: "As above, >= 10%."
+      n_foreign_ge_25pct: "As above, >= 25%."
+      n_segment_ge_5Mb: "Accessions with a foreign segment >= 5 Mb."
+      n_segment_ge_10Mb: "Accessions with a foreign segment >= 10 Mb."
+
+  cross_species_windows:
+    path: data/ld/cross_species_windows.tsv.gz
+    primary_key: [chrom, start_bp]
+    min_rows: 100
+    description: "Per window of 25 diagnostic SNPs: how often it is painted as the other species in each group."
+    columns:
+      chrom: "Gm01..Gm20."
+      start_bp: "First diagnostic SNP (Wm82.a4)."
+      end_bp: "Last diagnostic SNP."
+      n_diag: "Diagnostic SNPs in the window (25, fewer at chromosome ends)."
+      soja_called: "G. soja accessions with >= 10 calls in the window."
+      soja_max_like_frac: "Fraction of those painted max-like."
+      max_called: "G. max accessions with >= 10 calls."
+      max_soja_like_frac: "Fraction of those painted soja-like."
+      max_unresolved_frac: "Fraction of those unresolved (|LOD| <= 3)."
+
+  cross_species_ld:
+    path: data/ld/cross_species_ld.tsv
+    primary_key: set
+    min_rows: 4
+    description: "LD decay (methods of ld_decay_summary) in random samples of each species split by foreign_pct: all, clean (< 5%) and admixed (>= 10%, when >= 100 accessions)."
+    columns:
+      set: "soja_all, soja_clean, soja_admixed, max_all, max_clean, max_admixed."
+      description: "Sample set."
+      n_accessions: "Accessions sampled (up to 1,000)."
+      n_snps: "SNPs after filters."
+      r2_unlinked: "Background r2 of random pairs on different chromosomes."
+      r2_first_bin: "Smoothed mean r2 of pairs < 500 bp apart."
+      mean_r2_0_10kb: "Mean r2 of pairs < 10 kb apart."
+      mean_r2_10_25kb: "Mean r2 of pairs 10-25 kb apart."
+      mean_r2_50_100kb: "Mean r2 of pairs 50-100 kb apart."
+      half_decay_bp: "Half-decay distance."
+      d_r2_0.2_bp: "Distance at which mean r2 falls to 0.2."
