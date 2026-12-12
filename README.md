@@ -12,7 +12,7 @@ the [linkage map directory](https://github.com/jhgille2/soybean_linkage_map_dire
 - Column definitions: [`schema/tables.yaml`](schema/tables.yaml)
 - Guide for AI agents (which table answers which question, pitfalls): [`AGENTS.md`](AGENTS.md)
 - Names, alleles, strands and manifests: [`docs/CONVERSIONS.md`](docs/CONVERSIONS.md)
-- LD decay in max vs soja and what the arrays tag: [`docs/LD.md`](docs/LD.md)
+- LD decay in max vs soja, what the arrays tag, and cross-species segments in the collection: [`docs/LD.md`](docs/LD.md)
 
 ![LD decay, max vs soja](figures/ld_decay_max_vs_soja.png)
 
@@ -63,7 +63,7 @@ on6k = m[m.in_6k == "yes"]
 ```bash
 pip install -r requirements.txt
 python scripts/build.py                     # marker tables from data/raw/, catalog, figures, validation
-python scripts/build.py --hmp PATH          # also recompute LD from the SoyBase 50K HapMap (docs/LD.md)
+python scripts/build.py --hmp PATH          # also recompute LD and cross-species segments from the SoyBase 50K HapMap (docs/LD.md)
 python scripts/fetch_sources.py             # re-download data/raw/ (driven by config/sources.yaml)
 ```
 

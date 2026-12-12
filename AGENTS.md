@@ -25,6 +25,8 @@ nucleotides, and judge whether array density is adequate for LD in _G. max_ or _
 | How fast does LD decay in max vs soja; by region; per chromosome | `data/ld/ld_decay_summary.tsv`, `ld_decay_by_region.tsv`, `ld_decay_by_chromosome.tsv` | `half_decay_bp`, `d_r2_0.2_bp` |
 | Is the 50K / 6K dense enough for species X? | `data/ld/array_tagging.tsv`, `marker_spacing.tsv` | `frac_within_half_decay` |
 | Is accession X wild or cultivated on 50K genotypes? | `data/ld/accession_groups.tsv.gz` | `group`, `soja_neighbour_frac` |
+| Does accession X carry segments of the other species; where; how common is a foreign haplotype here? | `data/ld/cross_species_ancestry.tsv.gz`, `cross_species_segments.tsv.gz`, `cross_species_windows.tsv.gz` | `foreign_pct`, `foreign_rare_pct`, `shared_in_max` |
+| How many soja carry max-like segments and vice versa; does admixture change LD decay? | `data/ld/cross_species_summary.tsv`, `cross_species_ld.tsv` | `n_foreign_rare_ge_5pct`, `half_decay_bp` |
 
 ## Identifiers and conventions
 
@@ -49,7 +51,10 @@ nucleotides, and judge whether array density is adequate for LD in _G. max_ or _
 - LD numbers are mean r² between common 50K SNPs (MAF ≥ 0.05). Rare alleles have lower r² with any
   common SNP; array coverage figures are an upper bound for them.
 - LD tables are not rebuilt by CI (the 128 MB genotype file is not committed); rebuild with
-  `python scripts/build.py --hmp PATH`.
+  `python scripts/build.py --hmp PATH`. The same holds for the `cross_species_*` tables.
+- Cross-species painting uses windows of 25 diagnostic SNPs (about 2.5 Mb median), so it locates
+  segments to a few Mb at best. A window painted soja-like in many _G. max_ accessions
+  (`shared_in_max`) is a common haplotype, not evidence of recent introgression.
 
 ## Changing the data
 

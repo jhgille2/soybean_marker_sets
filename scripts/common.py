@@ -103,9 +103,9 @@ def write_tsv(df: pd.DataFrame, path: Path, float_format: str = "%.6g") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if str(path).endswith(".gz"):
         with gzip.GzipFile(path, "wb", mtime=0) as fh:
-            fh.write(df.to_csv(sep="\t", index=False, float_format=float_format).encode())
+            fh.write(df.to_csv(sep="\t", index=False, float_format=float_format, lineterminator="\n").encode())
     else:
-        df.to_csv(path, sep="\t", index=False, float_format=float_format)
+        df.to_csv(path, sep="\t", index=False, float_format=float_format, lineterminator="\n")
     print(f"  wrote {path.relative_to(ROOT)} ({len(df):,} rows)")
 
 

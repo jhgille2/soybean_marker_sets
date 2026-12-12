@@ -409,6 +409,113 @@
     "frac_expected_r2_ge_0.2",
     "frac_within_half_decay"
    ]
+  },
+  {
+   "name": "cross_species_ancestry",
+   "path": "data/ld/cross_species_ancestry.tsv.gz",
+   "rows": 20087,
+   "primary_key": "accession",
+   "description": "Local species ancestry of every SoySNP50K accession: share of the called genome in windows of 25 diagnostic SNPs painted soja-like or max-like (scripts/cross_species.py; method of jhgille2/snf_parentage_analysis). Foreign = max-like in a G. soja accession, soja-like in a G. max one.",
+   "columns": [
+    "accession",
+    "group",
+    "label_used",
+    "called_Mb",
+    "soja_like_pct",
+    "max_like_pct",
+    "unresolved_pct",
+    "foreign_pct",
+    "foreign_rare_pct",
+    "n_foreign_segments",
+    "longest_foreign_segment_Mb",
+    "longest_foreign_segment_windows",
+    "reference_core"
+   ]
+  },
+  {
+   "name": "cross_species_segments",
+   "path": "data/ld/cross_species_segments.tsv.gz",
+   "rows": 153401,
+   "primary_key": "",
+   "description": "Runs of consecutive foreign windows on one chromosome (max-like in G. soja, soja-like in G. max); windows without calls do not break a run. Positions Wm82.a4.",
+   "columns": [
+    "accession",
+    "group",
+    "chrom",
+    "start_bp",
+    "end_bp",
+    "n_windows",
+    "n_rare_windows",
+    "Mb"
+   ]
+  },
+  {
+   "name": "cross_species_summary",
+   "path": "data/ld/cross_species_summary.tsv",
+   "rows": 8,
+   "primary_key": "",
+   "description": "Counts of accessions with foreign segments, by species group and by GRIN label within group.",
+   "columns": [
+    "group",
+    "grin_label",
+    "n_accessions",
+    "median_soja_like_pct",
+    "median_max_like_pct",
+    "median_foreign_pct",
+    "median_foreign_rare_pct",
+    "n_foreign_ge_1pct",
+    "n_foreign_ge_5pct",
+    "n_foreign_ge_10pct",
+    "n_foreign_ge_25pct",
+    "n_foreign_rare_ge_1pct",
+    "n_foreign_rare_ge_5pct",
+    "n_foreign_rare_ge_10pct",
+    "n_foreign_rare_ge_25pct",
+    "n_segment_ge_3_windows"
+   ]
+  },
+  {
+   "name": "cross_species_windows",
+   "path": "data/ld/cross_species_windows.tsv.gz",
+   "rows": 215,
+   "primary_key": [
+    "chrom",
+    "start_bp"
+   ],
+   "description": "Per window of 25 diagnostic SNPs: how often it is painted as the other species in each group.",
+   "columns": [
+    "chrom",
+    "start_bp",
+    "end_bp",
+    "n_diag",
+    "soja_called",
+    "soja_max_like_frac",
+    "max_called",
+    "max_soja_like_frac",
+    "max_unresolved_frac",
+    "shared_in_soja",
+    "shared_in_max"
+   ]
+  },
+  {
+   "name": "cross_species_ld",
+   "path": "data/ld/cross_species_ld.tsv",
+   "rows": 5,
+   "primary_key": "set",
+   "description": "LD decay (methods of ld_decay_summary) in random samples of each species split by foreign_rare_pct: all, clean (< 5%) and admixed (>= 10%, when >= 100 accessions).",
+   "columns": [
+    "set",
+    "description",
+    "n_accessions",
+    "n_snps",
+    "r2_unlinked",
+    "r2_first_bin",
+    "mean_r2_0_10kb",
+    "mean_r2_10_25kb",
+    "mean_r2_50_100kb",
+    "half_decay_bp",
+    "d_r2_0.2_bp"
+   ]
   }
  ]
 }
