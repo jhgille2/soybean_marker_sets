@@ -147,6 +147,10 @@ def fig_cross_species():
         f = np.sort(a.loc[a.group == grp, "foreign_pct"].dropna().to_numpy())
         y = 1 - np.arange(len(f)) / len(f)
         ax.step(f, y, where="post", color=col, lw=2, label=f"{lab} (n = {len(f):,})")
+        if grp == "G. max":
+            r = np.sort(a.loc[a.group == grp, "foreign_rare_pct"].dropna().to_numpy())
+            ax.step(r, 1 - np.arange(len(r)) / len(r), where="post", color=col, lw=2, ls="--",
+                    label="G. max: rare soja-like windows only")
     for t in (5, 10, 25):
         ax.axvline(t, color=INK2, lw=0.8, ls=":", zorder=0)
     ax.set_xlim(0, 60); ax.set_ylim(0, 1)
@@ -172,6 +176,8 @@ def fig_cross_species():
     ax.set_xticks([(off[c] + L / 2) / 1e6 for c, L in zip(chroms.iloc[:, 0], chroms.length_gnm4)])
     ax.set_xticklabels([c.replace("Gm", "") for c in chroms.iloc[:, 0]])
     ax.grid(axis="x", visible=False)
+    ax.axhline(10, color=INK2, lw=0.8, ls=":", zorder=1)
+    ax.text(5, 10.4, "shared above 10%", color=INK2, fontsize=8)
     ax.set_xlim(0, (off[chroms.iloc[-1, 0]] + chroms.length_gnm4.iloc[-1]) / 1e6)
     ax.set_xlabel("chromosome (Wm82.a4)"); ax.set_ylabel("% of accessions")
     ax.plot([], [], color=SOJA, lw=1.6, label="G. soja accessions with a max-like window")

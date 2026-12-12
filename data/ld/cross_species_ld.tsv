@@ -1,0 +1,6 @@
+set	description	n_accessions	n_snps	r2_unlinked	r2_first_bin	mean_r2_0_10kb	mean_r2_10_25kb	mean_r2_50_100kb	half_decay_bp	d_r2_0.2_bp
+soja_all	G. soja, any foreign share	1000	32504	0.01214	0.4341	0.2765	0.1235	0.04996	6525	7808
+soja_clean	G. soja, < 5% rare foreign genome	1000	31787	0.01074	0.4376	0.278	0.1219	0.04653	6499	7783
+max_all	G. max, any foreign share	1000	34582	0.01396	0.7184	0.6059	0.488	0.3456	5.99e+04	2.611e+05
+max_clean	G. max, < 5% rare foreign genome	1000	33332	0.01269	0.7418	0.6191	0.4999	0.3534	5.772e+04	2.727e+05
+max_admixed	G. max, >= 10% rare foreign genome	1000	34736	0.01955	0.6638	0.5655	0.4559	0.3338	6.869e+04	2.544e+05

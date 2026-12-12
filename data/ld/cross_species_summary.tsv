@@ -1,0 +1,9 @@
+group	grin_label	n_accessions	median_soja_like_pct	median_max_like_pct	median_foreign_pct	median_foreign_rare_pct	n_foreign_ge_1pct	n_foreign_ge_5pct	n_foreign_ge_10pct	n_foreign_ge_25pct	n_foreign_rare_ge_1pct	n_foreign_rare_ge_5pct	n_foreign_rare_ge_10pct	n_foreign_rare_ge_25pct	n_segment_ge_3_windows
+G. soja	all	1109	99.05	0.07093	0.07093	0.07093	324	74	50	3	324	74	50	3	100
+G. soja	GRIN G. soja	13	99.74	0	0	0	3	1	1	0	3	1	1	0	1
+G. soja	no GRIN label	1096	99.03	0.07093	0.07093	0.07093	321	73	49	3	321	73	49	3	99
+G. max	all	18896	4.31	91.32	4.31	1.235	16008	8348	3039	697	10365	2411	1168	300	6073
+G. max	GRIN G. max	2285	3.568	90.63	3.568	0.973	2166	666	153	34	1117	102	51	10	851
+G. max	no GRIN label	16611	4.539	91.47	4.539	1.316	13842	7682	2886	663	9248	2309	1117	290	5222
+intermediate	all	82	58.86	35.02			74	64	62	43	0	0	0	0	0
+intermediate	no GRIN label	82	58.86	35.02			74	64	62	43	0	0	0	0	0

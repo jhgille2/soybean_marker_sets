@@ -67,6 +67,71 @@ _G. soja_ needs more than that, concentrated in the euchromatic arms.
   _G. max_ association signal defines a wide interval; resolving it needs recombination from crosses
   (see the [linkage map directory](https://github.com/jhgille2/soybean_linkage_map_directory)).
 
+## Cross-species segments, and whether they explain the LD difference
+
+Both species groups contain accessions that carry segments looking like the other species. That
+matters for LD in two ways: admixture between diverged haplotypes creates long-range LD, and a
+"_G. soja_" accession that is partly _G. max_ (or the reverse) can be mistaken for an introgression
+donor. `scripts/cross_species.py` paints every accession along the genome with the method of
+[snf_parentage_analysis](https://github.com/jhgille2/snf_parentage_analysis) and recomputes LD
+without the admixed accessions.
+
+From [`data/ld/cross_species_summary.tsv`](../data/ld/cross_species_summary.tsv) (215 windows of 25
+diagnostic SNPs, median 2.5 Mb on Wm82.a4):
+
+| group | n | median foreign genome | ≥ 1% | ≥ 5% | ≥ 10% | ≥ 25% | run of ≥ 3 foreign windows |
+|---|---|---|---|---|---|---|---|
+| _G. soja_ (max-like windows) | 1,109 | 0.07% | 324 | 74 | 50 | 3 | 100 |
+| _G. max_ (soja-like windows, all) | 18,896 | 4.3% | 16,008 | 8,348 | 3,039 | 697 | 6,073 |
+| _G. max_ (soja-like windows, rare only) | 18,896 | 1.2% | 10,365 | 2,411 | 1,168 | 300 | |
+
+- **Wild soybean is mostly clean.** The median _G. soja_ accession has 0.07% max-like genome; 74 of
+  1,109 (7%) have at least 5%, and 3 have more than 25%. No window is max-like in more than 10% of
+  _G. soja_ accessions (the highest is about 8%), so these segments look like individual
+  introgressions or seed mixtures, not shared haplotypes.
+- **Cultivated soybean carries soja-like haplotypes, but many are shared.** 40 windows (227 Mb, 26%
+  of the painted genome) are soja-like in more than 10% of _G. max_ accessions, up to 23% at
+  Gm18:17.1-17.8 Mb ([`cross_species_windows.tsv.gz`](../data/ld/cross_species_windows.tsv.gz),
+  `shared_in_max`). A haplotype that common in the cultivated pool is more likely retained ancestral
+  variation, or a region where the diagnostic SNPs do not separate the species well, than recent
+  introgression. Counting only rare soja-like windows (`foreign_rare_pct`), 2,411 _G. max_ accessions
+  (13%) carry at least 5% soja-like genome and 300 carry at least 25%.
+- **GRIN labels.** Only 2,298 accessions carry a GRIN taxon in `config/reference_taxa.tsv`, and only
+  13 of them are _G. soja_, so the GRIN rows of the summary table are small. Groups here are the
+  genotype-based groups of `accession_groups.tsv.gz`; an accession filed as _G. soja_ in GRIN that
+  is genetically _G. max_ is in the _G. max_ group.
+- **Practical use.** Before treating a _G. soja_ accession as the source of a segment, check its row
+  in [`cross_species_ancestry.tsv.gz`](../data/ld/cross_species_ancestry.tsv.gz) and its segments in
+  [`cross_species_segments.tsv.gz`](../data/ld/cross_species_segments.tsv.gz): a donor with a
+  max-like segment at the same position cannot be told apart from a _G. max_ source there.
+
+![Cross-species share](../figures/cross_species_share.png)
+
+![Cross-species windows](../figures/cross_species_windows.png)
+
+**Effect on LD** ([`data/ld/cross_species_ld.tsv`](../data/ld/cross_species_ld.tsv); 1,000 random
+accessions per set, methods as above):
+
+| set | half-decay | mean r², < 10 kb | mean r², 50-100 kb | mean r² = 0.2 at |
+|---|---|---|---|---|
+| _G. soja_, all | 6.5 kb | 0.28 | 0.050 | 7.8 kb |
+| _G. soja_, < 5% rare foreign genome | 6.5 kb | 0.28 | 0.047 | 7.8 kb |
+| _G. max_, all | 60 kb | 0.61 | 0.35 | 261 kb |
+| _G. max_, < 5% rare foreign genome | 58 kb | 0.62 | 0.35 | 273 kb |
+| _G. max_, ≥ 10% rare foreign genome | 69 kb | 0.57 | 0.33 | 254 kb |
+
+- The ninefold difference in half-decay between the species is not an artefact of admixed
+  accessions: removing them leaves _G. soja_ at 6.5 kb and _G. max_ at 58 kb.
+- Within _G. max_, accessions with at least 10% rare soja-like genome have lower short-range r²
+  (0.66 vs 0.74 in the < 500-bp bin) and a longer half-decay (69 vs 58 kb). That is what admixture
+  between diverged haplotypes is expected to do. Panels rich in exotic-derived lines will show it
+  more strongly than the collection average.
+- The diagnostic SNPs, windows and LOD thresholds follow snf_parentage_analysis (|p_soja - p_max| ≥
+  0.6 with ≥ 50 called accessions in each reference; 25 SNPs per window; LOD ±3; references rebuilt
+  once from accessions with < 5% rare foreign genome). Windows average about 4 Mb, so a single
+  foreign window can span several Mb. Segment length is therefore reported in windows
+  (`longest_foreign_segment_windows`), not Mb.
+
 ## Data and method
 
 - **Genotypes.** SoyBase "SNP50K Wm82.a4 HapMap" (`glyma.Wm82.gnm4.div.Song_Hyten_2015.hmp.txt`,
@@ -96,4 +161,7 @@ _G. soja_ needs more than that, concentrated in the euchromatic arms.
 - **Regions.** Song et al. (2016) heterochromatin boundaries on gnm2, applied to the left SNP of each
   pair (gnm2 position) and, for the tagging grid, scaled to gnm4 chromosome length.
 - **Reproduce.** `python scripts/build.py --hmp /path/to/glyma.Wm82.gnm4.div.Song_Hyten_2015.hmp.txt`
-  (about 5 minutes and a few GB of RAM).
+  (about 5 minutes and a few GB of RAM). The cross-species tables were built with
+  `python scripts/cross_species.py --vcf glyma.Wm82.gnm2.div.Song_Hyten_2015.vcf.gz` (the same
+  accessions and SNPs on gnm2; matched to Wm82.a4 positions by ss id). `--hmp` gives the same
+  analysis from the gnm4 HapMap.
